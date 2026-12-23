@@ -78,6 +78,10 @@ jobs:
         if: always()
         shell: pwsh
         run: ./tests/reality.ps1 ps7
+      - name: real commands in cmd
+        if: always()
+        shell: pwsh
+        run: ./tests/reality.ps1 cmd
       - name: real commands in Git Bash
         if: always()
         shell: bash

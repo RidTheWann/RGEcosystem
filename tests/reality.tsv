@@ -164,3 +164,107 @@ dash	card-dbl-bracket	not found	[[ a = a ]] && echo yes
 dash	card-source	not found	source ./a.txt
 dash	card-ampersand	hi	echo hi &> out.txt; wait
 dash	good-redirect	^\s*quiet\s*$	echo hi >out.txt 2>&1; echo quiet
+ps51	probe	PS=Desktop	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+ps7	probe	PS=Core	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+gitbash	probe	PS= .*SH=5.*MSYS=[A-Z0-9]+	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+zsh	probe	PS= CMD=%OS% SH=5\S* MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+dash	probe	PS= CMD=%OS% SH= MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+busybox	probe	PS= CMD=%OS% SH= MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+cmd	probe	CMD=Windows_NT	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+ps51	t-or	^\s*second\s*$	cmd /c exit 1; if ($LASTEXITCODE -ne 0) { 'second' }
+ps7	t-or	^\s*second\s*$	cmd /c exit 1; if ($LASTEXITCODE -ne 0) { 'second' }
+ps51	t-ternary	Unexpected token|Missing	$true ? 'a' : 'b'
+ps7	t-ternary	^\s*a\s*$	$true ? 'a' : 'b'
+ps51	t-err-only	^\s*out\s*$	cmd /c "echo out& echo err 1>&2" 2>$null
+ps7	t-err-only	^\s*out\s*$	cmd /c "echo out& echo err 1>&2" 2>$null
+ps51	t-utf16	first=255,254	'x' > r.txt; 'first=' + ([IO.File]::ReadAllBytes("$pwd\r.txt")[0..1] -join ',')
+ps7	t-utf8	first=120	'x' > r.txt; 'first=' + ([IO.File]::ReadAllBytes("$pwd\r.txt")[0..1] -join ',')
+ps51	t-ls-force	a\.txt	Get-ChildItem . -Force
+ps7	t-ls-force	a\.txt	Get-ChildItem . -Force
+ps51	t-find-names	\\sub\\x\.rs	Get-ChildItem -Recurse -File -Filter *.rs | ForEach-Object FullName
+ps7	t-find-names	\\sub\\x\.rs	Get-ChildItem -Recurse -File -Filter *.rs | ForEach-Object FullName
+ps51	t-find-dirs	sub	Get-ChildItem -Recurse -Directory | ForEach-Object Name
+ps7	t-find-dirs	sub	Get-ChildItem -Recurse -Directory | ForEach-Object Name
+ps51	t-grep-r	TODO one	Get-ChildItem -Recurse -File | Select-String TODO
+ps7	t-grep-r	TODO one	Get-ChildItem -Recurse -File | Select-String TODO
+ps51	t-tail-pipe	gamma rc=7	cmd /c "type a.txt& exit 7" | Select-Object -Last 1; "rc=$LASTEXITCODE"
+ps7	t-tail-pipe	gamma rc=7	cmd /c "type a.txt& exit 7" | Select-Object -Last 1; "rc=$LASTEXITCODE"
+ps51	t-uniq	2\s+x	'x','y','x' | Group-Object -NoElement | Format-Table -AutoSize
+ps7	t-uniq	2\s+x	'x','y','x' | Group-Object -NoElement | Format-Table -AutoSize
+ps51	t-diff	-alpha	git --no-pager diff --no-index a.txt j.json
+ps7	t-diff	-alpha	git --no-pager diff --no-index a.txt j.json
+ps51	t-rm-f	^\s*done\s*$	Remove-Item none.txt -Force -ErrorAction SilentlyContinue; 'done'
+ps7	t-rm-f	^\s*done\s*$	Remove-Item none.txt -Force -ErrorAction SilentlyContinue; 'done'
+ps51	t-cp	True	Copy-Item sub sub2 -Recurse -Force; Test-Path sub2/x.rs
+ps7	t-cp	True	Copy-Item sub sub2 -Recurse -Force; Test-Path sub2/x.rs
+ps51	t-mv	True	Move-Item a.txt b.txt -Force; Test-Path b.txt
+ps7	t-mv	True	Move-Item a.txt b.txt -Force; Test-Path b.txt
+ps51	t-touch-force-empties	size=0	New-Item a.txt -ItemType File -Force | Out-Null; "size=$((Get-Item a.txt).Length)"
+ps7	t-touch-force-empties	size=0	New-Item a.txt -ItemType File -Force | Out-Null; "size=$((Get-Item a.txt).Length)"
+ps51	t-test-f	^\s*True\s*$	Test-Path a.txt -PathType Leaf
+ps7	t-test-f	^\s*True\s*$	Test-Path a.txt -PathType Leaf
+ps51	t-split-path	x\.rs sub	Split-Path sub/x.rs -Leaf; Split-Path sub/x.rs -Parent
+ps7	t-split-path	x\.rs sub	Split-Path sub/x.rs -Leaf; Split-Path sub/x.rs -Parent
+ps51	t-foreach	a\.txt	foreach ($f in Get-ChildItem *.txt) { $f.FullName }
+ps7	t-foreach	a\.txt	foreach ($f in Get-ChildItem *.txt) { $f.FullName }
+ps51	t-xargs	<a\.txt>	'a.txt' | ForEach-Object { "<$_>" }
+ps7	t-xargs	<a\.txt>	'a.txt' | ForEach-Object { "<$_>" }
+ps51	t-ps	True	[bool](Get-Process *powershell*, *pwsh*)
+ps7	t-ps	True	[bool](Get-Process *powershell*, *pwsh*)
+ps51	t-nproc	^\s*\d+\s*$	$env:NUMBER_OF_PROCESSORS
+ps7	t-nproc	^\s*\d+\s*$	$env:NUMBER_OF_PROCESSORS
+ps51	t-scope-colon	[Vv]ariable reference is not valid	$name='x'; "$name: text"
+ps7	t-scope-colon	[Vv]ariable reference is not valid	$name='x'; "$name: text"
+ps51	t-scope-brace	x: text	$name='x'; "${name}: text"
+ps7	t-scope-brace	x: text	$name='x'; "${name}: text"
+ps51	t-remove-nonempty	True	Remove-Item sub -ErrorAction SilentlyContinue; Test-Path sub
+ps7	t-remove-nonempty	True	Remove-Item sub -ErrorAction SilentlyContinue; Test-Path sub
+ps51	t-where-prints-nothing	^\s*\[\]\s*$	"[$(where git)]"
+ps7	t-where-prints-nothing	^\s*\[\]\s*$	"[$(where git)]"
+ps51	t-where-exe	git\.exe	where.exe git
+ps7	t-where-exe	git\.exe	where.exe git
+ps51	t-run-exe	args=x	cargo build -q; .\target\debug\demo.exe x
+ps7	t-run-exe	args=x	cargo build -q; .\target\debug\demo.exe x
+ps51	t-cargo-path-slash	args=x	cargo build -q; ./target/debug/demo x
+ps7	t-cargo-path-slash	args=x	cargo build -q; ./target/debug/demo x
+cmd	env	log=debug	set "RUST_LOG=debug" && cargo run -q
+cmd	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+cmd	chain	^\s*one\s+two\s*$	(cmd /c exit 0) && echo one& (cmd /c exit 1) || echo two
+cmd	discard	^\s*done\s*$	echo hi >nul 2>&1& echo done
+cmd	ls	a\.txt	dir /a
+cmd	cat	alpha	type a.txt
+cmd	grep	2:beta	findstr /n /c:"beta" a.txt
+cmd	grep-r	x\.rs:1:.*TODO	findstr /s /n /c:"TODO" *.*
+cmd	find	\\sub\\x\.rs	dir /s /b *.rs
+cmd	mkdir	yes	if not exist a\b mkdir a\b& if exist a\b echo yes
+cmd	rm-rf	gone	if exist sub rmdir /s /q sub& if not exist sub echo gone
+cmd	rm-f	gone	del /f /q a.txt& if not exist a.txt echo gone
+cmd	cp-mv	yes	copy /y a.txt b.txt >nul& move /y b.txt c.txt >nul& if exist c.txt echo yes
+cmd	which	git	where git
+cmd	sleep	waited	ping -n 2 127.0.0.1 >nul& echo waited
+cmd	hash	[0-9a-f]{64}	certutil -hashfile a.txt SHA256
+cmd	run-backslash	args=x	cargo build -q&& .\target\debug\demo.exe x
+cmd	run-slash	'\.' is not recognized	cargo build -q&& ./target/debug/demo x
+gitbash	t-cygpath	C:/Windows	cygpath -m /c/Windows
+gitbash	t-run-ps	Desktop	powershell -NoProfile -Command '$PSVersionTable.PSEdition'
+gitbash	t-arg-rewritten	args=C:/Program Files/Git/api	cargo run -q -- /api
+gitbash	t-arg-kept	args=/api\b	MSYS_NO_PATHCONV=1 cargo run -q -- /api
+gitbash	t-noconv-zero	args=/api\b	MSYS_NO_PATHCONV=0 cargo run -q -- /api
+gitbash	t-symlink-copies	copy	ln -s a.txt l.txt; [ -L l.txt ] || echo copy
+macos	t-sed-plus	^\s*a1\s*$	printf 'a1\n' | sed 's/[0-9]\+//'
+macos	t-sed-E	^\s*a\s*$	printf 'a1\n' | sed -E 's/[0-9]+//'
+macos	t-date-r	1970-01-01	date -u -r 0 +%F
+macos	t-stat-m	^\s*\d{9,}\s*$	stat -f %m a.txt
+macos	t-tac	not found	tac a.txt
+macos	t-base64	YWxwaGEKYmV0YQpnYW1tYQo=	base64 < a.txt | tr -d '\n'
+macos	t-cp-slash	contents	mkdir dst; cp -R sub/ dst; [ -f dst/x.rs ] && echo contents
+macos	t-cp	folder	mkdir dst; cp -R sub dst; [ -f dst/sub/x.rs ] && echo folder
+macos	t-opts-last	No such file	ls a.txt -l
+macos	t-readlink	/a\.txt	readlink -f a.txt
+zsh	t-array-zero	\[\]	arr=(x y); echo "[${arr[0]}]"
+zsh	t-ref-modifier	!main:src/x	REF=main; echo $REF:src/x
+zsh	t-ref-quoted	main:src/x	REF=main; echo "${REF}:src/x"
+busybox	t-find-stat	\d+ .*x\.rs	find . -type f -name '*.rs' -exec stat -c '%s %n' {} +
+busybox	t-yesterday	\d{4}-\d\d-\d\d	date -d @$(( $(date +%s) - 86400 )) +%Y-%m-%d
+dash	t-printf	a b	printf 'a\nb\n'
+dash	t-herestring	unexpected|rror	cat <<< hi
