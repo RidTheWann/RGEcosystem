@@ -1,24 +1,24 @@
-# Command buatan agent, tanpa dan dengan kartu
+# Commands written by agents, without and with the card
 
-Pertanyaannya: apakah kartu lingkungan membuat command pertama agent lebih sering benar?
+The question: does the environment card make an agent's first command correct more often?
 
-## Cara
+## Method
 
-1. Agent (Claude Haiku dan Sonnet) diberi [10 tugas](tasks.md) dan deskripsi mesin, lalu menulis satu command per tugas tanpa menjalankannya.
-2. Command itu dijalankan di shell aslinya, dan hasilnya diperiksa: isi file, pesan commit, output, dan kode keluar.
-3. Tugas 8 (unduh) dan 9 (menghentikan proses) tidak dijalankan.
+1. Agents (Claude Haiku and Sonnet) got [10 tasks](tasks.md) and a description of the machine, and wrote one command per task without running it.
+2. Those commands were run in the real shell and the result was checked: file contents, commit message, output and exit code.
+3. Tasks 8 (download) and 9 (stop a process) were not run.
 
-| Kelompok | Yang diketahui agent |
+| Group | What the agent knew |
 |---|---|
-| `thin` | hanya `Platform: win32` |
-| `control` | platform, nama shell, dan versi OS, seperti yang biasa diberikan agent |
-| `card` | sama, ditambah kartu lingkungan ([Windows](card-win.md), [macOS](card-mac.md)) |
+| `thin` | only `Platform: win32` |
+| `control` | platform, shell name and OS version, as agents usually provide |
+| `card` | the environment card ([Windows](card-win.md), [macOS](card-mac.md)), on top of the `thin` description on Windows and the `control` description on macOS |
 
-Jalankan ulang: `pwsh -File tests/agent-eval/run.ps1` di Windows, `sh tests/agent-eval/run.sh` di macOS.
+Run it again: `pwsh -File tests/agent-eval/run.ps1` on Windows, `sh tests/agent-eval/run.sh` on macOS.
 
-## Batasannya
+## Limits
 
-- Sampelnya kecil: 3 sesi per kelompok, 8 tugas per sesi.
-- Tugasnya meminta agent menulis command dengan sengaja. Di sesi panjang yang sibuk, agent lebih sering lupa, dan itu belum diukur di sini.
-- Agent kelompok `card` boleh menjawab "pakai tool edit". Itu terjadi 1 kali dan dihitung benar.
-- Command `echo =====` tanpa kutip gagal di zsh polos, tetapi jalan di dalam Claude Code.
+- The sample is small: 3 sessions per group, 8 tasks per session.
+- The tasks ask the agent to write commands deliberately. In long, busy sessions agents forget more often, and that is not measured here.
+- Agents in the `card` group were allowed to answer "use the edit tool". That happened once and was counted as correct.
+- An unquoted `echo =====` fails in plain zsh but works inside Claude Code.
