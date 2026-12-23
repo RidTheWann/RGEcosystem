@@ -1,0 +1,9 @@
+#!/bin/sh
+# Layer 1: gives the model the environment card. Usage: session claude|codex SessionStart|SubagentStart
+here=${0%/*}; [ "$here" = "$0" ] && here=.
+card=$(sh "$here/../skills/run-commands-for-this-os-and-shell/scripts/env-card.sh" --agent "${1:-claude}" 2>/dev/null)
+[ -n "$card" ] || exit 0
+printf '%s\n' "$card" | awk -v ev="${2:-SessionStart}" '
+    { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); out = out $0 "\\n" }
+    END { printf "{\"hookSpecificOutput\":{\"hookEventName\":\"%s\",\"additionalContext\":\"%s\"}}\n", ev, out }'
+exit 0

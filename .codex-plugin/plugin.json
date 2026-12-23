@@ -1,0 +1,30 @@
+{
+  "name": "rgecosystem",
+  "version": "0.1.0",
+  "description": "Makes AI agents recognise the OS, shell and project toolchain they run in, and stops commands that cannot work there.",
+  "author": {
+    "name": "RidTheWann",
+    "url": "https://github.com/RidTheWann"
+  },
+  "homepage": "https://github.com/RidTheWann/RGEcosystem",
+  "repository": "https://github.com/RidTheWann/RGEcosystem",
+  "license": "MIT",
+  "keywords": [
+    "powershell",
+    "windows",
+    "macos",
+    "zsh",
+    "shell",
+    "rust",
+    "cross-platform",
+    "environment"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "RGEcosystem",
+    "shortDescription": "Right commands for this OS and shell",
+    "developerName": "RidTheWann",
+    "category": "Developer Tools"
+  }
+}

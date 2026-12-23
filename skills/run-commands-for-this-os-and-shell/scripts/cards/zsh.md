@@ -1,0 +1,5 @@
+- Quote every pattern: `grep -rn TODO --include='*.rs' .`, `find . -name '*.rs'`. An unquoted one with no match aborts the line.
+- Quote words that start with `=`: `echo '====='`. Inside `[ ]` use a single `=`.
+- `$LIST` is one word, not split: write the items out or use an array, `for f in "${files[@]}"`.
+- Name variables `rc` and `file`, never `status` or `path` (both are special in zsh).
+- Bash 4 features (`mapfile`, `${v,,}`, `${!v}`) are missing: use `while IFS= read -r line; do ...; done < F` and `tr '[:upper:]' '[:lower:]'`.

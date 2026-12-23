@@ -1,0 +1,15 @@
+{
+  "name": "rgecosystem",
+  "description": "Makes AI agents recognise the OS, shell and project toolchain they run in, and stops commands that cannot work there.",
+  "owner": {
+    "name": "RidTheWann"
+  },
+  "plugins": [
+    {
+      "name": "rgecosystem",
+      "description": "Makes AI agents recognise the OS, shell and project toolchain they run in, and stops commands that cannot work there.",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}
