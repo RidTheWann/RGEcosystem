@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh mawk gawk original-awk busybox shellcheck
-      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003,SC2015 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh tests/agent-eval/*.sh
+      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003,SC2015,SC3028 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh tests/agent-eval/*.sh
       - run: sh tests/run.sh
       - run: pwsh -NoProfile -File tests/run.ps1
       - run: sh tests/hook-strings.sh sh bash dash pwsh
@@ -41,19 +41,25 @@ jobs:
         if: always()
       - run: sh tests/write-card.sh
         if: always()
-      - name: zsh and BSD tools, with only the system PATH
+      - name: macOS as it comes, plus cargo and nothing from Homebrew
         if: always()
         run: |
-          export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin"
-          sw_vers -productVersion
-          sh tests/reality.sh macos zsh -c; a=$?
-          sh tests/reality.sh zsh zsh -c; b=$?
-          sh tests/reality.sh bash32 /bin/bash -c; c=$?
-          CLAUDE_CODE_SHELL=/bin/zsh sh skills/run-commands-for-this-os-and-shell/scripts/env-card.sh --agent claude
-          [ "$a$b$c" = 000 ]
+          mkdir -p "$RUNNER_TEMP/rust"
+          command -v cargo || { brew install -q rustup && rustup default stable; }
+          for t in cargo rustc rustup; do p=$(command -v $t || echo "$(brew --prefix rustup)/bin/$t"); [ -x "$p" ] && ln -sf "$p" "$RUNNER_TEMP/rust/$t"; done
+          echo "PLAIN_PATH=$RUNNER_TEMP/rust:/usr/bin:/bin:/usr/sbin:/sbin" >> "$GITHUB_ENV"
+          PATH="$RUNNER_TEMP/rust:/usr/bin:/bin" cargo --version; sw_vers -productVersion
+      - run: PATH="$PLAIN_PATH" sh tests/reality.sh macos zsh -c
+        if: always()
+      - run: PATH="$PLAIN_PATH" sh tests/reality.sh zsh zsh -c
+        if: always()
+      - run: PATH="$PLAIN_PATH" sh tests/reality.sh bash32 /bin/bash -c
+        if: always()
+      - run: PATH="$PLAIN_PATH" CLAUDE_CODE_SHELL=/bin/zsh sh skills/run-commands-for-this-os-and-shell/scripts/env-card.sh --agent claude
+        if: always()
       - name: commands written by agents, without and with the card
         if: always()
-        run: PATH="/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin" sh tests/agent-eval/run.sh
+        run: PATH="$PLAIN_PATH" sh tests/agent-eval/run.sh
   windows:
     runs-on: windows-latest
     timeout-minutes: 20

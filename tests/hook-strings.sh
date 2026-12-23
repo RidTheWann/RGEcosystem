@@ -19,7 +19,8 @@ for s in "$@"; do
     out=$(printf '%s' "$input" | run PreToolUse); rc=$?; check "$s PreToolUse deny" "$(printf %s "$out" | jq -r .hookSpecificOutput.permissionDecision)" deny
     check "$s exit code" "$rc" 0
     out=$(printf '%s' "$input" | sed 's/RUST_LOG=debug //' | run PreToolUse); check "$s PreToolUse allow" "[$out]" "[]"
-    t=$(date +%s%N 2>/dev/null); printf '%s' "$input" | run PreToolUse >/dev/null; case $t in *[!0-9]*|'') ;; *) echo "       $s guard time: $(( ($(date +%s%N) - t) / 1000000 )) ms";; esac
+    t=$(date +%s%N 2>/dev/null); printf '%s' "$input" | run PreToolUse >/dev/null; case $t in *[!0-9]*|'') ;; *) u=$(date +%s%N); case $s in *powershell*|*pwsh*) "$s" -NoProfile -Command exit;; *) "$s" -c :;; esac
+        echo "       $s guard time: $(( (u - t) / 1000000 )) ms, of which starting the shell: $(( ($(date +%s%N) - u) / 1000000 )) ms";; esac
     out=$(printf 'broken' | run PreToolUse); check "$s broken input rc=$?" "[$out]" "[]"
 done
 rm -rf "$tmp"; exit $status

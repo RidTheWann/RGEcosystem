@@ -5,14 +5,17 @@
 
 has() { command -v "$1" >/dev/null 2>&1; }
 
-rge_os() { # -> linux | wsl | macos | windows | other
-    case $(uname -s 2>/dev/null) in
-        Linux) case $(uname -r) in *[Mm]icrosoft*|*WSL*) echo wsl;; *) echo linux;; esac;;
-        Darwin) echo macos;;
-        MINGW*|MSYS*|CYGWIN*) echo windows;;
-        *) echo other;;
-    esac
-}
+# RGE_OS: linux | wsl | macos | windows | other. Worked out once, because starting a process is slow on Windows.
+case ${OSTYPE-} in
+    msys*|cygwin*) RGE_OS=windows;;
+    *) case $(uname -sr 2>/dev/null) in
+        Linux*[Mm]icrosoft*|Linux*WSL*) RGE_OS=wsl;;
+        Linux*) RGE_OS=linux;;
+        Darwin*) RGE_OS=macos;;
+        MINGW*|MSYS*|CYGWIN*) RGE_OS=windows;;
+        *) RGE_OS=other;;
+    esac;;
+esac
 
 # The shell an agent's command tool runs on Unix. $SHELL is only the login shell, so each
 # agent's own rule is followed. $1: claude | codex | generic. -> path or name of the shell
@@ -38,13 +41,13 @@ rge_shell_label() { # path -> "zsh 5.9", "bash 5.2.21", "sh (dash)"
 rge_userland() { # -> gnu | uutils | busybox | bsd
     case $(ls --version 2>&1 </dev/null | head -n 2) in
         *uutils*) echo uutils;; *BusyBox*) echo busybox;; *'GNU coreutils'*) echo gnu;;
-        *) case $(uname -s) in Darwin|*BSD) echo bsd;; *) echo other;; esac;;
+        *) [ $RGE_OS = macos ] && echo bsd || echo other;;
     esac
 }
 
 # macOS counts as BSD only while its own sed is the one on PATH (Homebrew GNU tools change that).
 rge_is_bsd() {
-    [ "$(uname -s)" = Darwin ] || return 1
+    [ $RGE_OS = macos ] || return 1
     case $(sed --version 2>/dev/null </dev/null | head -n 1) in *'GNU sed'*) return 1;; esac
     return 0
 }
@@ -58,24 +61,19 @@ rge_missing() {
     return 0
 }
 
-# Rule classes for a Unix-style command tool. $1: agent
-rge_bash_classes() {
-    if [ "$(rge_os)" = windows ]; then echo "posix bash gitbash"; return; fi
-    sh_path=$(rge_unix_shell "$1"); c=posix
+# Which rules apply. Sets RGE_BASH for a Unix-style command tool and RGE_PS for a PowerShell one. $1: agent
+rge_set_classes() {
+    # Agents use pwsh (7 or later) when it is installed, else powershell.exe (5.1).
+    if has pwsh; then RGE_PS="ps ps7"; else RGE_PS="ps ps51"; fi
+    if [ $RGE_OS = windows ]; then RGE_PS="$RGE_PS pswin" RGE_BASH="posix bash gitbash"; return; fi
+
+    RGE_BASH=posix; sh_path=$(rge_unix_shell "$1")
     case $sh_path in
         # Claude Code starts zsh with NO_EQUALS, so words like ===== are harmless there. Plain zsh fails on them.
-        *zsh) c="$c zsh"; [ "$1" = claude ] || c="$c zsheq";;
-        *bash) c="$c bash"; case $("$sh_path" -c 'echo $BASH_VERSION' 2>/dev/null) in 3.*) c="$c bash32";; esac;;
+        *zsh) RGE_BASH="$RGE_BASH zsh"; [ "$1" = claude ] || RGE_BASH="$RGE_BASH zsheq";;
+        *bash) RGE_BASH="$RGE_BASH bash"; case $("$sh_path" -c 'echo $BASH_VERSION' 2>/dev/null) in 3.*) RGE_BASH="$RGE_BASH bash32";; esac;;
     esac
-    if rge_is_bsd; then c="$c bsd"; elif [ "$(rge_userland)" = busybox ]; then c="$c busybox"; fi
-    echo "$c"
-}
-
-# Rule classes for a PowerShell command tool. Agents use pwsh (7+) when it is installed, else powershell.exe (5.1).
-rge_ps_classes() {
-    if has pwsh; then c="ps ps7"; else c="ps ps51"; fi
-    [ "$(rge_os)" = windows ] && c="$c pswin"
-    echo "$c"
+    if rge_is_bsd; then RGE_BASH="$RGE_BASH bsd"; elif [ "$(rge_userland)" = busybox ]; then RGE_BASH="$RGE_BASH busybox"; fi
 }
 
 # Folder that holds the project files: the nearest one with a known manifest, up to the repository root.

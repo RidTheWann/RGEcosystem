@@ -24,7 +24,7 @@ while IFS="$tab" read -r k id want cmd; do
         dir=$top/$n; fixture "$dir"
         out=$("$@" "$cmd" 2>&1 </dev/null | tr '\r\n' '  ')
         case $want in '!'*) not=1 re=${want#!};; *) not=0 re=$want;; esac
-        if printf '%s' "$out" | perl -e '$r = shift; $t = <STDIN> // ""; exit($t =~ /$r/ ? 0 : 1)' "$re"; then hit=1; else hit=0; fi
+        if printf '%s' "$out" | perl -e '$r = shift; $t = <STDIN> // ""; exit($t =~ /$r/ ? 0 : 1)' -- "$re"; then hit=1; else hit=0; fi
         if [ $hit != $not ]; then echo ok; else echo "  FAIL $id: $cmd"; echo "       got: $(printf '%s' "$out" | cut -c1-300)"; fi > "$top/$n.txt"
     ) &
     [ $((n % 8)) = 0 ] && wait

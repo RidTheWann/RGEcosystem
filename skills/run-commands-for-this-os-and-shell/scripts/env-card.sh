@@ -8,6 +8,7 @@
 # through git: the card describes this machine only.
 here=$(cd "$(dirname "$0")" && pwd) || exit 0
 . "$here/detect.sh"
+os=$RGE_OS
 
 agent=generic project=1 write=
 while [ $# -gt 0 ]; do
@@ -19,6 +20,8 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+rge_set_classes "$agent"
 
 card() { sed 's/^/  /' "$here/cards/$1.md"; }
 
@@ -52,7 +55,7 @@ shells() {
         return
     fi
     s=$(rge_unix_shell "$agent"); echo "Shell tool: runs $(rge_shell_label "$s"), whatever the tool is called."
-    case $s in *zsh) card zsh;; *bash) case $(rge_bash_classes "$agent") in *bash32*) card bash32;; esac;; *) card sh;; esac
+    case $s in *zsh) card zsh;; *bash) case $RGE_BASH in *bash32*) card bash32;; esac;; *) card sh;; esac
     case $s in *zsh|*bash) card pipe;; esac
     if rge_is_bsd; then
         echo "Command-line tools: macOS (BSD) versions, not GNU."; card bsd
@@ -97,7 +100,6 @@ project_part() {
 }
 
 print_card() {
-    os=$(rge_os)
     echo "Facts about this machine, detected by RGEcosystem:"
     os_line
     shells

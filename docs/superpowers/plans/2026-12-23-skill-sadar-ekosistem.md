@@ -23,12 +23,12 @@ tests/
 
 ## Tugas
 
-- [ ] 1. Ukur command agent tanpa skill (kontrol) untuk Windows PowerShell dan macOS zsh
-- [ ] 2. Kasus uji pencegat dan petunjuk, lalu `hook.awk`, aturan, dan versi PowerShell sampai semua lolos di gawk, mawk, BusyBox awk, dan pwsh
-- [ ] 3. Deteksi dan kartu lingkungan (`sh` dan PowerShell), termasuk `--write FILE` untuk lapis 2
-- [ ] 4. Uji kenyataan: jalankan command yang ditolak dan gantinya di shell asli
-- [ ] 5. Manifest plugin Claude Code dan Codex, validasi, dan uji muat
-- [ ] 6. SKILL.md dan referensi per lingkungan
+- [x] 1. Ukur command agent tanpa skill (kontrol) untuk Windows PowerShell dan macOS zsh
+- [x] 2. Kasus uji pencegat dan petunjuk, lalu `hook.awk`, aturan, dan versi PowerShell sampai semua lolos di gawk, mawk, BusyBox awk, dan pwsh
+- [x] 3. Deteksi dan kartu lingkungan (`sh` dan PowerShell), termasuk `--write FILE` untuk lapis 2
+- [x] 4. Uji kenyataan: jalankan command yang ditolak dan gantinya di shell asli
+- [x] 5. Manifest plugin Claude Code dan Codex, validasi, dan uji muat
+- [x] 6. SKILL.md dan referensi per lingkungan
 - [ ] 7. Ukur ulang command agent dengan kartu, bandingkan dengan kontrol
 - [ ] 8. README, CI (Ubuntu, macOS, Windows, Alpine), PR draf
 

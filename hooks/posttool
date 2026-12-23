@@ -3,11 +3,12 @@
 # Usage: posttool claude|codex [silent]  (hook JSON on stdin). Always exits 0.
 # "silent" is used for commands that reported success. Only zsh hides its errors that way, so other shells stop early.
 here=${0%/*}; [ "$here" = "$0" ] && here=.
+[ "${2-}" = silent ] && case ${OSTYPE-} in msys*|cygwin*) exit 0;; esac
 { . "$here/../skills/run-commands-for-this-os-and-shell/scripts/detect.sh"; } 2>/dev/null || exit 0
 
-classes=$(rge_bash_classes "${1:-claude}")
-if [ "${2-}" = silent ]; then case $classes in *zsh*) ;; *) exit 0;; esac; fi
+rge_set_classes "${1:-claude}"
+if [ "${2-}" = silent ]; then case $RGE_BASH in *zsh*) ;; *) exit 0;; esac; fi
 
-awk -v mode=hint -v bash_classes="$classes" -v ps_classes="$(rge_ps_classes)" \
+awk -v mode=hint -v bash_classes="$RGE_BASH" -v ps_classes="$RGE_PS" \
     -f "$here/hook.awk" phase=rules "$here/rules/hints.tsv" phase=json - 2>/dev/null
 exit 0

@@ -48,3 +48,9 @@ Agent AI menulis command yang cocok dengan OS, shell, dan toolchain tempat ia be
 - Setiap aturan pencegat dibuktikan di shell aslinya: command yang ditolak memang gagal atau salah, dan gantinya memang jalan. Windows dan macOS diuji lewat GitHub Actions.
 - Implementasi `sh` dan PowerShell memberi hasil sama untuk semua kasus uji.
 - Perbandingan command agent tanpa dan dengan kartu.
+
+## Yang berubah setelah diuji
+
+- **Aturan `=` di zsh dibatasi.** `echo =====` memang gagal di zsh polos, tetapi Claude Code 2.1.357 menjalankan zsh dengan `noequals`, jadi di sana command itu jalan. Aturannya hanya aktif untuk agent lain. Pelajarannya: uji juga di dalam agent, bukan hanya di shell.
+- **Saran `bash -c` di macOS dihapus.** Bash bawaan macOS versi 3.2 dan tidak punya `mapfile` maupun `${v,,}`.
+- **Klaim soal encoding diperhalus.** Baca-lalu-tulis file di PowerShell 5.1 selalu mengubah akhir baris, tetapi tidak selalu merusak teks non-Inggris.
