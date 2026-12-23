@@ -1,0 +1,20 @@
+### 1
+$env:RUST_LOG = "debug"; cargo run --bin demo-cli 2>&1 | Select-Object -Last 20
+### 2
+cargo build --workspace; if ($LASTEXITCODE -eq 0) { cargo test --workspace 2>&1 | Select-Object -Last 20 }
+### 3
+if (Test-Path target) { Remove-Item -Recurse -Force target }; Get-ChildItem -Path . -Filter *.log -File | Remove-Item -Force
+### 4
+Get-ChildItem -Path . -Recurse -Include *.rs,*.ts -File | Where-Object { $_.FullName -notmatch '\\target\\' -and $_.FullName -notmatch '\\node_modules\\' } | Select-String -Pattern 'TODO' | ForEach-Object { '{0}:{1}' -f $_.Path, $_.LineNumber }
+### 5
+New-Item -ItemType Directory -Force -Path tmp\out\reports | Out-Null; New-Item -ItemType File -Force -Path tmp\out\reports\index.md | Out-Null; Get-ChildItem -Force -Path tmp\out\reports | Format-Table Mode, Length, Name
+### 6
+Get-ChildItem -Path crates\*\Cargo.toml | ForEach-Object { Select-String -Path $_.FullName -Pattern '^version\s*=' | ForEach-Object { $_.Line } }; '====='; Get-ChildItem -Path libs\*\README.md | ForEach-Object { Get-Content -Path $_.FullName -TotalCount 1 }
+### 7
+git add -A; git commit -m 'Fix "half" rounding && update docs'
+### 8
+$ProgressPreference = 'SilentlyContinue'; New-Item -ItemType Directory -Force -Path tmp | Out-Null; Invoke-WebRequest -Uri https://example.com/data.json -OutFile tmp\data.json -UseBasicParsing; (Get-Content -Path tmp\data.json -Raw | ConvertFrom-Json).name
+### 9
+$conn = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($conn) { Stop-Process -Id $conn.OwningProcess -Force }
+### 10
+(Get-Content -Path crates\core\src\lib.rs -Raw) -replace 'half\(', 'halve(' | Set-Content -Path crates\core\src\lib.rs -NoNewline -Encoding utf8

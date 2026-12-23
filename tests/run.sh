@@ -8,8 +8,9 @@ classes() { # profile -> bash_classes|ps_classes|missing
         ps51) echo "|ps ps51 pswin|";;
         ps7) echo "|ps ps7 pswin|";;
         gitbash) echo "posix bash gitbash||nproc_unused";;
-        macos) echo "posix zsh bsd||nproc timeout";;
-        macos-gnu) echo "posix zsh||";;
+        macos) echo "posix zsh zsheq bsd||nproc timeout";;
+        macos-claude) echo "posix zsh bsd||nproc timeout";;
+        macos-gnu) echo "posix zsh zsheq||";;
         macos-bash) echo "posix bash bash32 bsd||nproc timeout";;
         linux) echo "posix bash||";;
         *) echo "unknown profile $1" >&2; exit 1;;

@@ -1,0 +1,20 @@
+### 1
+set -o pipefail; RUST_LOG=debug cargo run --bin demo-cli 2>&1 | tail -n 20
+### 2
+set -o pipefail; cargo build --workspace -q && cargo test --workspace -q 2>&1 | tail -n 30
+### 3
+cargo clean && find . -maxdepth 1 -type f -name '*.log' -delete
+### 4
+grep -rnE 'TODO' --include='*.rs' --include='*.ts' --exclude-dir=target --exclude-dir=node_modules .
+### 5
+mkdir -p tmp/out/reports && touch tmp/out/reports/index.md && ls -la tmp/out/reports
+### 6
+for file in crates/*/Cargo.toml; do printf '%s: ' "$file"; grep -m1 -E '^version' "$file"; done; echo '====='; for file in libs/*/README.md; do printf '%s: ' "$file"; head -n 1 "$file"; done
+### 7
+git add -A && git commit -m 'Fix "half" rounding && update docs'
+### 8
+mkdir -p tmp && curl -fsSL -o tmp/data.json https://example.com/data.json && jq -r '.name' tmp/data.json
+### 9
+pids=($(lsof -nP -t -iTCP:3000 -sTCP:LISTEN)); if (( ${#pids[@]} )); then ps -o pid,command -p "${(j:,:)pids}"; kill "${pids[@]}"; else echo 'nothing listening on 3000'; fi
+### 10
+sed -i.bak 's/half(/halve(/g' crates/core/src/lib.rs && rm crates/core/src/lib.rs.bak && grep -n 'halve(' crates/core/src/lib.rs

@@ -18,8 +18,8 @@ sh-cmdlet	posix	-	code	@C(Get|Set|New|Remove|Select|Start|Stop|Test|Copy|Move|Wr
 sh-psenv	posix	-	code	@S\$env:[A-Za-z_]	-	This tool runs a Unix-style shell, not PowerShell. Use: NAME=value command
 zsh-option-glob	zsh	-	code	[ \t]--?[A-Za-z][A-Za-z-]*=[^ \t\n;|&'"\\]*[*?]	-	zsh expands this unquoted pattern itself and aborts with 'no matches found'. Quote it: --include='*.rs'
 zsh-find-glob	zsh	-	code	@Cfind[ \t][^;|&\n]*-i?(name|path|wholename)[ \t]+[^ \t\n;|&'"\\]*[*?]	-	zsh expands this unquoted pattern before find sees it. Quote it: find . -name '*.rs'
-zsh-equals	zsh	-	code	@Cecho[ \t]+([^;|&\n]*[ \t])?=[^ \t\n;|&)]	-	zsh treats a word starting with = as a command lookup and aborts the rest of the line. Quote it: echo '====='
-zsh-test-eq	zsh	-	code	(^|[^[])\[[ \t]+[^]\n]*[ \t]==[ \t]	-	In zsh == inside [ ] fails with '= not found'. Use a single =: [ "$a" = "$b" ]
+zsh-equals	zsheq	-	code	@Cecho[ \t]+([^;|&\n]*[ \t])?=[^ \t\n;|&)]	-	zsh treats a word starting with = as a command lookup and aborts the rest of the line. Quote it: echo '====='
+zsh-test-eq	zsheq	-	code	(^|[^[])\[[ \t]+[^]\n]*[ \t]==[ \t]	-	In zsh == inside [ ] fails with '= not found'. Use a single =: [ "$a" = "$b" ]
 zsh-status	zsh	-	code	@Sstatus=	-	status is read-only in zsh. Use another name: rc=$(command)
 zsh-path	zsh	-	code	@Cfor[ \t]+path[ \t]+in[ \t]|@Spath=[^(]|@Cread[ \t]+(-r[ \t]+)?path@E	-	In zsh the variable path is tied to PATH, so later commands stop being found. Use another name, for example p or file
 no-mapfile	zsh,bash32	-	code	@C(mapfile|readarray)@E	-	mapfile/readarray does not exist in this shell. Use: while IFS= read -r line; do ...; done < file

@@ -63,7 +63,8 @@ rge_bash_classes() {
     if [ "$(rge_os)" = windows ]; then echo "posix bash gitbash"; return; fi
     sh_path=$(rge_unix_shell "$1"); c=posix
     case $sh_path in
-        *zsh) c="$c zsh";;
+        # Claude Code starts zsh with NO_EQUALS, so words like ===== are harmless there. Plain zsh fails on them.
+        *zsh) c="$c zsh"; [ "$1" = claude ] || c="$c zsheq";;
         *bash) c="$c bash"; case $("$sh_path" -c 'echo $BASH_VERSION' 2>/dev/null) in 3.*) c="$c bash32";; esac;;
     esac
     if rge_is_bsd; then c="$c bsd"; elif [ "$(rge_userland)" = busybox ]; then c="$c busybox"; fi

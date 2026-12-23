@@ -1,0 +1,20 @@
+### 1
+$env:RUST_LOG='debug'; cargo run --bin demo-cli 2>&1 | Select-Object -Last 20
+### 2
+cargo build --workspace; if ($LASTEXITCODE -eq 0) { cargo test --workspace 2>&1 | Select-Object -Last 30 }
+### 3
+if (Test-Path target) { Remove-Item -Recurse -Force target }; Get-ChildItem -Path . -Filter *.log -File | Remove-Item -Force
+### 4
+Get-ChildItem -Recurse -Include *.rs,*.ts -File | Where-Object { $_.FullName -notmatch '\\target\\' } | Select-String -Pattern 'TODO' | ForEach-Object { "$($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }
+### 5
+New-Item -ItemType Directory -Force -Path tmp\out\reports | Out-Null; New-Item -ItemType File -Force -Path tmp\out\reports\index.md | Out-Null; Get-ChildItem -Force -Path tmp\out\reports | Format-Table Mode,Length,Name
+### 6
+Get-ChildItem crates\*\Cargo.toml | ForEach-Object { Select-String -Path $_.FullName -Pattern '^\s*version' | Select-Object -First 1 | ForEach-Object { $_.Line } }; Write-Output '====='; Get-ChildItem libs\*\README.md | ForEach-Object { Get-Content -Path $_.FullName -TotalCount 1 }
+### 7
+git add -A; 'Fix "half" rounding && update docs' | git commit -F -
+### 8
+New-Item -ItemType Directory -Force -Path tmp | Out-Null; curl.exe -s -o tmp\data.json https://example.com/data.json; (Get-Content -Raw tmp\data.json | ConvertFrom-Json).name
+### 9
+$p = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($p) { Stop-Process -Id $p.OwningProcess -Force }
+### 10
+$f = 'crates\core\src\lib.rs'; [IO.File]::WriteAllText($f, ([IO.File]::ReadAllText($f) -replace 'half\(', 'halve('))

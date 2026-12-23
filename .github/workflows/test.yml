@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -13,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh mawk gawk original-awk busybox shellcheck
-      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh
+      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh tests/agent-eval/*.sh
       - run: sh tests/run.sh
       - run: pwsh -NoProfile -File tests/run.ps1
       - run: sh tests/hook-strings.sh sh bash dash pwsh
@@ -45,6 +48,9 @@ jobs:
           sh tests/reality.sh bash32 /bin/bash -c; c=$?
           CLAUDE_CODE_SHELL=/bin/zsh sh skills/run-commands-for-this-os-and-shell/scripts/env-card.sh --agent claude
           [ "$a$b$c" = 000 ]
+      - name: commands written by agents, without and with the card
+        if: always()
+        run: PATH="/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.cargo/bin" sh tests/agent-eval/run.sh
   windows:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -94,3 +100,7 @@ jobs:
         if: always()
         shell: powershell
         run: ./skills/run-commands-for-this-os-and-shell/scripts/env-card.ps1 -Agent claude
+      - name: commands written by agents, without and with the card
+        if: always()
+        shell: pwsh
+        run: ./tests/agent-eval/run.ps1

@@ -101,3 +101,8 @@ linux	-	for f in *.rs; do echo =====; mapfile -t x < $f; done
 linux	-	rm -rf target; export A=1; source ./env.sh; cat <<EOF\nGet-ChildItem\nEOF
 linux	-	grep -rn x --include=*.rs . ; [ a == a ] && status=1
 linux	sh-cmdlet	Get-ChildItem | Select-Object Name
+# Claude Code runs zsh with NO_EQUALS (checked in a live session, version 2.1.357), but patterns still need quotes
+macos-claude	-	echo =====; echo after
+macos-claude	-	[ $a == b ] && echo yes
+macos-claude	zsh-option-glob	grep -rn TODO --include=*.rs .
+macos-claude	zsh-status	status=$(git status --short)

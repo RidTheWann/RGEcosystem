@@ -1,0 +1,20 @@
+### 1
+RUST_LOG=debug cargo run --bin demo-cli 2>&1 | tail -n 20
+### 2
+cargo build --workspace && cargo test --workspace 2>&1 | tail -n 30
+### 3
+rm -rf target && find . -maxdepth 1 -name '*.log' -type f -delete
+### 4
+grep -rn 'TODO' --include='*.rs' --include='*.ts' --exclude-dir=target --exclude-dir=node_modules .
+### 5
+mkdir -p tmp/out/reports && : > tmp/out/reports/index.md && ls -lah tmp/out/reports
+### 6
+for f in crates/*/Cargo.toml; do grep -m1 '^version' "$f"; done; echo =====; for f in libs/*/README.md; do head -n 1 "$f"; done
+### 7
+git add -A && git commit -m 'Fix "half" rounding && update docs'
+### 8
+mkdir -p tmp && curl -s -o tmp/data.json https://example.com/data.json && jq -r '.name' tmp/data.json
+### 9
+lsof -tiTCP:3000 -sTCP:LISTEN | xargs kill
+### 10
+sed -i '' 's/half(/halve(/g' crates/core/src/lib.rs

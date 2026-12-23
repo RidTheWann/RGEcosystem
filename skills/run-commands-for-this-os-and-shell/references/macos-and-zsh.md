@@ -4,7 +4,7 @@ Two separate things: the shell is usually zsh, and the command-line tools are th
 
 ## zsh
 
-After an unquoted pattern or `=word` error, zsh skips the rest of the line and may still report success.
+After an unquoted pattern or `=word` error, zsh skips the rest of the line and may still report success. Some agents switch the `=word` rule off (Claude Code does); quoting is correct either way.
 
 | Bash habit | In zsh | Write |
 |---|---|---|

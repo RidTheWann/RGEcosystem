@@ -4,13 +4,13 @@ $root = Split-Path $PSScriptRoot
 $ErrorActionPreference = 'Stop'
 $profiles = @{
     'ps51' = 'ps', 'ps51', 'pswin'; 'ps7' = 'ps', 'ps7', 'pswin'; 'gitbash' = 'posix', 'bash', 'gitbash'
-    'macos' = 'posix', 'zsh', 'bsd'; 'macos-gnu' = 'posix', 'zsh'; 'macos-bash' = 'posix', 'bash', 'bash32', 'bsd'; 'linux' = 'posix', 'bash'
+    'macos' = 'posix', 'zsh', 'zsheq', 'bsd'; 'macos-claude' = 'posix', 'zsh', 'bsd'; 'macos-gnu' = 'posix', 'zsh', 'zsheq'; 'macos-bash' = 'posix', 'bash', 'bash32', 'bsd'; 'linux' = 'posix', 'bash'
 }
 function Expand($s) { return ('"' + $s.Replace('"', '\"') + '"' | ConvertFrom-Json) }
 $guard = @(Read-Rules (Join-Path $root 'hooks/rules/guard.tsv')); $hints = @(Read-Rules (Join-Path $root 'hooks/rules/hints.tsv'))
 $bad = 0; $total = 0
 foreach ($c in Read-Rules (Join-Path $root 'tests/guard-cases.tsv')) {
-    $missing = if ($c[0] -in 'macos', 'macos-bash') { 'nproc', 'timeout' } else { @() }
+    $missing = if ($c[0] -in 'macos', 'macos-claude', 'macos-bash') { 'nproc', 'timeout' } else { @() }
     $got = (@(Find-GuardRules (Expand $c[2]) $profiles[$c[0]] $missing $true $guard) | ForEach-Object { $_[0] }) -join ','
     if (-not $got) { $got = '-' }; $total++
     if ($got -cne $c[1]) { $bad++; "  FAIL [$($c[0])] want=$($c[1]) got=$got :: $($c[2])" }
