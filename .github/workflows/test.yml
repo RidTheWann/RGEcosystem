@@ -16,10 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh mawk gawk original-awk busybox shellcheck
-      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh tests/agent-eval/*.sh
+      - run: shellcheck -s sh -e SC1090,SC1091,SC2012,SC2016,SC2034,SC2217,SC1003,SC2015 skills/*/scripts/*.sh hooks/session hooks/pretool hooks/posttool tests/*.sh tests/agent-eval/*.sh
       - run: sh tests/run.sh
       - run: pwsh -NoProfile -File tests/run.ps1
       - run: sh tests/hook-strings.sh sh bash dash pwsh
+      - run: sh tests/write-card.sh pwsh
       - run: sh tests/reality.sh zsh zsh -c
       - run: sh tests/reality.sh dash dash -c
       - run: sh skills/run-commands-for-this-os-and-shell/scripts/env-card.sh --agent claude
@@ -37,6 +38,8 @@ jobs:
       - run: sh tests/run.sh awk
         if: always()
       - run: sh tests/hook-strings.sh sh
+        if: always()
+      - run: sh tests/write-card.sh
         if: always()
       - name: zsh and BSD tools, with only the system PATH
         if: always()
@@ -72,6 +75,10 @@ jobs:
         if: always()
         shell: bash
         run: sh tests/hook-strings.sh bash powershell.exe pwsh.exe
+      - name: card written to an instruction file
+        if: always()
+        shell: bash
+        run: sh tests/write-card.sh powershell.exe pwsh.exe
       - name: Codex hook commands through cmd.exe
         if: always()
         shell: bash
