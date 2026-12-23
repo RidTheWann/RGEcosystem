@@ -29,8 +29,8 @@ tests/
 - [x] 4. Uji kenyataan: jalankan command yang ditolak dan gantinya di shell asli
 - [x] 5. Manifest plugin Claude Code dan Codex, validasi, dan uji muat
 - [x] 6. SKILL.md dan referensi per lingkungan
-- [ ] 7. Ukur ulang command agent dengan kartu, bandingkan dengan kontrol
-- [ ] 8. README, CI (Ubuntu, macOS, Windows, Alpine), PR draf
+- [x] 7. Ukur ulang command agent dengan kartu, bandingkan dengan kontrol
+- [x] 8. README, CI (Ubuntu, macOS, Windows, Alpine), PR draf
 
 ## Masukan yang paling mungkin merusak
 

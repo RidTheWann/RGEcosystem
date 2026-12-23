@@ -91,18 +91,21 @@ Setiap aturan dibuktikan di shell aslinya: command yang ditolak memang gagal, da
 | PowerShell 7 | 74 dari 74 |
 | cmd | 19 dari 19 |
 | Git Bash | 26 dari 26 |
+| macOS 26.7: alat bawaan, zsh, bash 3.2 | 27 dari 27, 31 dari 31, 2 dari 2 |
 | zsh di Linux | 31 dari 31 |
 | sh (dash), BusyBox | 12 dari 12, 10 dari 10 |
 
 Command yang ditulis agent juga dijalankan sungguhan, tanpa dan dengan kartu lingkungan:
 
-| Windows PowerShell 5.1 | Benar di percobaan pertama |
-|---|---|
-| Agent hanya tahu "win32" | 22 dari 24 |
-| Agent tahu nama shell | 21 dari 24 |
-| Agent mendapat kartu | 24 dari 24 |
+| Benar di percobaan pertama | Windows PowerShell 5.1 | macOS zsh |
+|---|---|---|
+| Agent hanya tahu "win32" | 22 dari 24 | tidak diuji |
+| Agent tahu nama shell | 21 dari 24 | 20 dari 24 |
+| Agent mendapat kartu | 24 dari 24 | 23 dari 24 |
 
 Sampelnya kecil, jadi anggap ini petunjuk, bukan bukti pasti. Cara dan batasannya ada di [tests/agent-eval](tests/agent-eval/README.md).
+
+Waktu tambahan tiap command karena pencegat, diukur di CI: sekitar 30 ms di macOS, 80 ms di Windows dengan Git Bash, dan 0,6 detik di Windows tanpa Git Bash (di Claude Code), karena PowerShell harus dinyalakan dulu.
 
 **Yang belum diuji:** sesi agent sungguhan di Windows dan macOS, dan sesi Codex yang sedang berjalan. Di Claude Code untuk Linux, kartu dan pencegat sudah dicoba langsung. Untuk Codex, yang sudah dicoba adalah pemasangannya dan menjalankan hook-nya secara terpisah.
 
