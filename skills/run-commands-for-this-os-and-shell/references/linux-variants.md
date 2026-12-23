@@ -1,6 +1,6 @@
 # Linux that is not "GNU tools with bash"
 
-Look at `/etc/os-release` (`ID`, `ID_LIKE`) before you pick a package manager or a path.
+Look at `/etc/os-release` (`ID`, `ID_LIKE`) before you pick a package manager or a path. Installing needs root: if `id -u` is not 0 and neither `sudo` nor `doas` exists, ask the user.
 
 ## Alpine and BusyBox
 
@@ -12,7 +12,7 @@ Look at `/etc/os-release` (`ID`, `ID_LIKE`) before you pick a package manager or
 | `grep -rn --include='*.rs' P .` | `find . -name '*.rs' -exec grep -n P {} +` |
 | `grep -P` | `grep -E` |
 | `find -printf` | `find . -type f -exec stat -c '%s %n' {} +` |
-| `date -d yesterday` | `date -d @$(( $(date +%s) - 86400 ))` |
+| `date -d yesterday +%F` | `date -d @$(( $(date +%s) - 86400 )) +%Y-%m-%d` |
 
 ## Plain sh (dash on Debian and Ubuntu)
 

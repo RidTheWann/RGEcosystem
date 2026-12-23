@@ -24,7 +24,7 @@ ps51	ps51-lost-quotes	Fix half rounding	git commit -q --allow-empty -m 'Fix "hal
 ps7	ps7-quotes-kept	Fix "half" rounding	git commit -q --allow-empty -m 'Fix "half" rounding'; git log -1 --format=%s
 ps7	ps7-extra-backslash	Fix \\"half\\" rounding	git commit -q --allow-empty -m 'Fix \"half\" rounding'; git log -1 --format=%s
 ps51	card-stderr	NativeCommandError|RemoteException	cmd /c "echo progress 1>&2" 2>&1
-ps51	card-reencode	intact=False	$p="$pwd\u.txt"; [IO.File]::WriteAllText($p,[string][char]0x4e2d); (Get-Content u.txt) | Set-Content u.txt; "intact=$([IO.File]::ReadAllText($p).Trim() -eq [string][char]0x4e2d)"
+ps51	card-reencode	intact=False	$p="$pwd\u.txt"; [IO.File]::WriteAllText($p,[string][char]0x4e2d); (Get-Content u.txt) | Set-Content u.txt -Encoding UTF8; "intact=$([IO.File]::ReadAllText($p).Trim() -eq [string][char]0x4e2d)"
 ps51	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
 ps7	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
 ps51	good-chain-stops	!second	cmd /c exit 3; if ($LASTEXITCODE -eq 0) { 'second' }
@@ -69,8 +69,8 @@ ps51	good-tar	a\.txt	tar -czf t.tgz a.txt; tar -tzf t.tgz
 ps7	good-tar	a\.txt	tar -czf t.tgz a.txt; tar -tzf t.tgz
 ps51	good-zip	exists=True	Compress-Archive a.txt z.zip -Force; Expand-Archive z.zip out -Force; "exists=$(Test-Path out/a.txt)"
 ps7	good-zip	exists=True	Compress-Archive a.txt z.zip -Force; Expand-Archive z.zip out -Force; "exists=$(Test-Path out/a.txt)"
-ps51	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,([IO.File]::ReadAllText($p) -creplace 'alpha','ALPHA')); Get-Content a.txt
-ps7	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,([IO.File]::ReadAllText($p) -creplace 'alpha','ALPHA')); Get-Content a.txt
+ps51	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('alpha','ALPHA')); Get-Content a.txt
+ps7	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('alpha','ALPHA')); Get-Content a.txt
 ps51	good-timing	ok	Start-Sleep -Seconds 1; 'ok'
 ps7	good-timing	ok	Start-Sleep -Seconds 1; 'ok'
 ps51	good-port	done	Get-NetTCPConnection -LocalPort 3999 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess; 'done'
@@ -268,3 +268,11 @@ busybox	t-find-stat	\d+ .*x\.rs	find . -type f -name '*.rs' -exec stat -c '%s %n
 busybox	t-yesterday	\d{4}-\d\d-\d\d	date -d @$(( $(date +%s) - 86400 )) +%Y-%m-%d
 dash	t-printf	a b	printf 'a\nb\n'
 dash	t-herestring	unexpected|rror	cat <<< hi
+ps51	card-line-endings	crlf=True	$p="$pwd\a.txt"; (Get-Content a.txt) | Set-Content a.txt; "crlf=$([IO.File]::ReadAllText($p).Contains([string][char]13))"
+ps7	card-line-endings	crlf=True	$p="$pwd\a.txt"; (Get-Content a.txt) | Set-Content a.txt; "crlf=$([IO.File]::ReadAllText($p).Contains([string][char]13))"
+ps51	good-edit-exact	same=True	$p="$pwd\u.txt"; $t="x "+[char]0x4e2d+[char]10; [IO.File]::WriteAllText($p,$t); [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('x','y')); "same=$([IO.File]::ReadAllText($p) -ceq $t.Replace('x','y'))"
+ps7	good-edit-exact	same=True	$p="$pwd\u.txt"; $t="x "+[char]0x4e2d+[char]10; [IO.File]::WriteAllText($p,$t); [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('x','y')); "same=$([IO.File]::ReadAllText($p) -ceq $t.Replace('x','y'))"
+ps51	good-write-exact	Fix "x" bug clean=True	[IO.File]::WriteAllText("$PWD\msg.txt", 'Fix "x" bug'); git commit -q --allow-empty -F msg.txt; Remove-Item msg.txt; git log -1 --format=%s; "clean=$(-not (Test-Path msg.txt))"
+ps7	good-write-exact	Fix "x" bug clean=True	[IO.File]::WriteAllText("$PWD\msg.txt", 'Fix "x" bug'); git commit -q --allow-empty -F msg.txt; Remove-Item msg.txt; git log -1 --format=%s; "clean=$(-not (Test-Path msg.txt))"
+gitbash	good-remove-nul	removed	echo hi > nul; rm ./nul; [ -e ./nul ] || echo removed
+gitbash	card-nul-breaks-add	nul	echo hi > nul; git add -A; rm -f ./nul

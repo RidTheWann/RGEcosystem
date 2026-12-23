@@ -34,6 +34,8 @@ echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_
 | `SH=` with a number, the rest empty | bash or zsh on Linux or macOS; `uname -s` prints `Darwin` on macOS |
 | nothing after any `=` | plain sh, dash, BusyBox or fish |
 
+`CMD=%OS%` printed as it stands only means that the shell is not cmd.
+
 Run it once per command tool. One session can have a Bash tool and a PowerShell tool with different rules.
 
 ## 2. Read the guide for that shell

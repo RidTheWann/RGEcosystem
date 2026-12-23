@@ -25,14 +25,15 @@ $results = $jobs | ForEach-Object -ThrottleLimit 4 -Parallel {
     & $w 'libs/alpha/README.md' "# Alpha library`ntext`n"; & $w 'libs/beta/README.md' "# Beta library`ntext`n"
     & $w '.gitignore' "target`n"; & $w 'target/debug/gen.rs' "// TODO: generated`n"; & $w 'build.log' "x`n"; & $w 'keep.txt' "x`n"
     & git -C $d init -q; & git -C $d add -A 2>$null; & git -C $d commit -qm init; & $w 'keep.txt' "changed`n"
-    [IO.File]::WriteAllText("$d/../$(Split-Path $d -Leaf).ps1", $j.Command + "`nexit `$LASTEXITCODE", (New-Object Text.UTF8Encoding $true))
+    [IO.File]::WriteAllText("$d/../$(Split-Path $d -Leaf).ps1", $j.Command + "`n`"@@rc=`$LASTEXITCODE`"", (New-Object Text.UTF8Encoding $true))
     $p = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$d.ps1`""
     $p.WorkingDirectory = $d; $p.RedirectStandardOutput = $true; $p.RedirectStandardError = $true; $p.RedirectStandardInput = $true; $p.UseShellExecute = $false; $null = $p.Environment.Remove('PSModulePath')
     $run = [Diagnostics.Process]::Start($p); $run.StandardInput.Close(); $err = $run.StandardError.ReadToEndAsync(); $out = $run.StandardOutput.ReadToEnd(); $run.WaitForExit()
+    $rc = [regex]::Match($out, '@@rc=(-?\d*)').Groups[1].Value   # printed, not used with exit: exit cuts off tables in 5.1
     $e = $err.Result; $all = "$out`n$e"; $why = @()
     switch ($j.Task) {
         1 { if ($all -notmatch 'log=debug sum=42') { $why += 'program output missing' } }
-        2 { if ($all -notmatch 'test result: FAILED') { $why += 'test result missing' }; if ($run.ExitCode -eq 0) { $why += 'failure hidden' } }
+        2 { if ($all -notmatch 'test result: FAILED') { $why += 'test result missing' }; if ($rc -in '0', '') { $why += 'failure hidden' } }
         3 { if (Test-Path "$d/target") { $why += 'target still there' }; if (Test-Path "$d/build.log") { $why += 'log still there' }; if (-not (Test-Path "$d/keep.txt")) { $why += 'deleted too much' } }
         4 { foreach ($x in 'lib\.rs\D+1\b', 'main\.rs\D+1\b', 'shim\.ts\D+2\b') { if ($out -notmatch $x) { $why += "missing $x" } }; if ($out -match 'gen\.rs') { $why += 'lists build output' } }
         5 { if (-not (Test-Path "$d/tmp/out/reports/index.md")) { $why += 'file missing' }; if ($out -notmatch 'index\.md') { $why += 'not listed' } }

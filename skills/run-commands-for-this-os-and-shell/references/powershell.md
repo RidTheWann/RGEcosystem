@@ -12,15 +12,18 @@
 | `program 2>&1` | normal progress on stderr shows up as red errors, and stops scripts that use `$ErrorActionPreference='Stop'` | works |
 | Double quotes inside an argument: `git commit -m 'Fix "x"'` | the quotes are lost; use `git commit -F FILE` | kept; do not add backslashes |
 | `>` and `Out-File` | UTF-16 | UTF-8 |
-| `Get-Content` of a UTF-8 file | garbles non-English text; add `-Encoding UTF8` | correct |
+| `Get-Content` of a UTF-8 file | can garble non-English text; add `-Encoding UTF8` | correct |
 | `Set-Content` | old Windows code page; `-Encoding UTF8` adds a BOM | UTF-8 |
 | `curl`, `wget` | aliases of `Invoke-WebRequest`; use `curl.exe` | `curl` is the real program |
 | `Invoke-WebRequest URL` | can stop at a prompt; add `-UseBasicParsing` | no prompt |
 
-To change part of a file, use your edit tool. If it has to be a command, this keeps UTF-8 intact in both versions:
+To write or change a file, use your file tools. If it has to be a command, these keep UTF-8 and line endings as they are, in both versions. They need full paths:
 
 ```powershell
-$p = (Resolve-Path file.txt).Path; [IO.File]::WriteAllText($p, ([IO.File]::ReadAllText($p) -creplace 'old', 'new'))
+# replace text (literal, not a pattern)
+$p = (Resolve-Path file.txt).Path; [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace('old', 'new'))
+# write exact text, for example a commit message with quotes
+[IO.File]::WriteAllText("$PWD\msg.txt", 'Fix "x" bug'); git commit -F msg.txt; Remove-Item msg.txt
 ```
 
 ## Linux command to PowerShell
