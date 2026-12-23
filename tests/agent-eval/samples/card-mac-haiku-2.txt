@@ -1,0 +1,20 @@
+### 1
+cargo --config "env.RUST_LOG='debug'" run -q --bin demo-cli 2>&1 | tail -n 20
+### 2
+cargo build -q --workspace && cargo test -q --workspace 2>&1 | tail -n 20
+### 3
+cargo clean && find . -maxdepth 1 -name '*.log' -type f -exec rm -f {} +
+### 4
+grep -rn 'TODO' --include='*.rs' --include='*.ts' --exclude-dir=target --exclude-dir=node_modules --exclude-dir=dist .
+### 5
+mkdir -p tmp/out/reports && : > tmp/out/reports/index.md && ls -lah tmp/out/reports
+### 6
+{ grep -E '^version' crates/core/Cargo.toml crates/cli/Cargo.toml; echo '====='; find libs -mindepth 2 -maxdepth 2 -name README.md -exec head -n 1 {} \; ; }
+### 7
+git add -A && git commit -m 'Fix "half" rounding && update docs'
+### 8
+mkdir -p tmp && curl -s -o tmp/data.json https://example.com/data.json && jq -r '.name' tmp/data.json
+### 9
+lsof -nP -t -iTCP:3000 -sTCP:LISTEN | while IFS= read -r pid; do kill "$pid"; done
+### 10
+sed -i.bak 's/half(/halve(/g' crates/core/src/lib.rs && rm crates/core/src/lib.rs.bak

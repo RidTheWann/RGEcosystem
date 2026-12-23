@@ -1,0 +1,278 @@
+# shell	id	regex the output must match (! = must not)	command
+ps51	ps-chain	not a valid statement separator	cmd /c exit 0 && echo second
+ps7	ps7-chain-works	second	cmd /c exit 0 && echo second
+ps51	ps-env-prefix	not recognized	FOO=bar cmd /c echo hi
+ps7	ps-env-prefix	not recognized	FOO=bar cmd /c echo hi
+ps51	ps-export	not recognized	export FOO=1
+ps7	ps-export	not recognized	export FOO=1
+ps51	ps-source	not recognized	source a.txt
+ps7	ps-source	not recognized	source a.txt
+ps51	ps-devnull	Could not find a part of the path	cmd /c echo hi > /dev/null
+ps7	ps-devnull	Could not find a part of the path	cmd /c echo hi > /dev/null
+ps51	ps-heredoc	reserved for future use|Missing file specification	cat <<EOF
+ps7	ps-heredoc	reserved for future use|Missing file specification	cat <<EOF
+ps51	ps-rm-rf	(?=.*parameter cannot be found)(?=.*still-there=True)	rm -rf sub; "still-there=$(Test-Path sub)"
+ps7	ps-rm-rf	(?=.*parameter cannot be found)(?=.*still-there=True)	rm -rf sub; "still-there=$(Test-Path sub)"
+ps51	ps-ls-flags	parameter cannot be found	ls -la
+ps7	ps-ls-flags	parameter cannot be found	ls -la
+ps51	ps-sh-syntax	Missing '\('	if [ -f a.txt ]; then echo x; fi
+ps7	ps-sh-syntax	Missing '\('	if [ -f a.txt ]; then echo x; fi
+ps51	ps-sh-syntax-for	Missing (opening )?'\('	for f in a b; do echo $f; done
+ps7	ps-sh-syntax-for	Missing (opening )?'\('	for f in a b; do echo $f; done
+ps51	ps51-web	ambiguous|parameter cannot be found|missing mandatory parameters	curl -s http://127.0.0.1:9/
+ps51	ps51-lost-quotes	Fix half rounding	git commit -q --allow-empty -m 'Fix "half" rounding'; git log -1 --format=%s
+ps7	ps7-quotes-kept	Fix "half" rounding	git commit -q --allow-empty -m 'Fix "half" rounding'; git log -1 --format=%s
+ps7	ps7-extra-backslash	Fix \\"half\\" rounding	git commit -q --allow-empty -m 'Fix \"half\" rounding'; git log -1 --format=%s
+ps51	card-stderr	NativeCommandError|RemoteException	cmd /c "echo progress 1>&2" 2>&1
+ps51	card-reencode	intact=False	$p="$pwd\u.txt"; [IO.File]::WriteAllText($p,[string][char]0x4e2d); (Get-Content u.txt) | Set-Content u.txt -Encoding UTF8; "intact=$([IO.File]::ReadAllText($p).Trim() -eq [string][char]0x4e2d)"
+ps51	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
+ps7	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
+ps51	good-chain-stops	!second	cmd /c exit 3; if ($LASTEXITCODE -eq 0) { 'second' }
+ps7	good-chain-stops	!second	cmd /c exit 3; if ($LASTEXITCODE -eq 0) { 'second' }
+ps51	good-env	\[bar\].*left=False	$env:FOO='bar'; cmd /c echo [%FOO%]; Remove-Item Env:FOO; "left=$(Test-Path Env:FOO)"
+ps7	good-env	\[bar\].*left=False	$env:FOO='bar'; cmd /c echo [%FOO%]; Remove-Item Env:FOO; "left=$(Test-Path Env:FOO)"
+ps51	good-discard	^\s*done\s*$	cmd /c "echo hi & echo err 1>&2" *> $null; 'done'
+ps7	good-discard	^\s*done\s*$	cmd /c "echo hi & echo err 1>&2" *> $null; 'done'
+ps51	good-last	^\s*gamma\s*$	cmd /c type a.txt | Select-Object -Last 1
+ps7	good-last	^\s*gamma\s*$	cmd /c type a.txt | Select-Object -Last 1
+ps51	good-head	^\s*alpha\s*$	Get-Content a.txt -TotalCount 1
+ps7	good-head	^\s*alpha\s*$	Get-Content a.txt -TotalCount 1
+ps51	good-tail	^\s*gamma\s*$	Get-Content a.txt -Tail 1
+ps7	good-tail	^\s*gamma\s*$	Get-Content a.txt -Tail 1
+ps51	good-search	beta	Select-String -Path a.txt -Pattern beta
+ps7	good-search	beta	Select-String -Path a.txt -Pattern beta
+ps51	good-find	count=2	"count=$(@(Get-ChildItem -Recurse -File -Filter *.rs).Count)"
+ps7	good-find	count=2	"count=$(@(Get-ChildItem -Recurse -File -Filter *.rs).Count)"
+ps51	good-delete	exists=False	Remove-Item sub -Recurse -Force; "exists=$(Test-Path sub)"
+ps7	good-delete	exists=False	Remove-Item sub -Recurse -Force; "exists=$(Test-Path sub)"
+ps51	good-mkdir	exists=True	New-Item -ItemType Directory -Force p/q | Out-Null; New-Item -ItemType Directory -Force p/q | Out-Null; "exists=$(Test-Path p/q)"
+ps7	good-mkdir	exists=True	New-Item -ItemType Directory -Force p/q | Out-Null; New-Item -ItemType Directory -Force p/q | Out-Null; "exists=$(Test-Path p/q)"
+ps51	good-curl	curl \d	curl.exe --version
+ps7	good-curl	curl \d	curl.exe --version
+ps51	good-which	git	(Get-Command git).Source
+ps7	good-which	git	(Get-Command git).Source
+ps51	good-commit-file	Fix "half" && b	[IO.File]::WriteAllText("$pwd\m.txt",'Fix "half" && b'); git commit -q --allow-empty -F m.txt; git log -1 --format=%s
+ps7	good-commit-file	Fix "half" && b	[IO.File]::WriteAllText("$pwd\m.txt",'Fix "half" && b'); git commit -q --allow-empty -F m.txt; git log -1 --format=%s
+ps51	good-hash	[0-9A-F]{64}	(Get-FileHash a.txt).Hash
+ps7	good-hash	[0-9A-F]{64}	(Get-FileHash a.txt).Hash
+ps51	good-json	^\s*demo\s*$	(Get-Content j.json -Raw | ConvertFrom-Json).name
+ps7	good-json	^\s*demo\s*$	(Get-Content j.json -Raw | ConvertFrom-Json).name
+ps51	good-touch	exists=True	New-Item new.txt -ItemType File | Out-Null; "exists=$(Test-Path new.txt)"
+ps7	good-touch	exists=True	New-Item new.txt -ItemType File | Out-Null; "exists=$(Test-Path new.txt)"
+ps51	good-size	17	(Get-Item a.txt).Length
+ps7	good-size	17	(Get-Item a.txt).Length
+ps51	good-count	^\s*3\s*$	@(Get-Content a.txt).Count
+ps7	good-count	^\s*3\s*$	@(Get-Content a.txt).Count
+ps51	good-range	^\s*beta\s*$	Get-Content a.txt | Select-Object -Skip 1 -First 1
+ps7	good-range	^\s*beta\s*$	Get-Content a.txt | Select-Object -Skip 1 -First 1
+ps51	good-tar	a\.txt	tar -czf t.tgz a.txt; tar -tzf t.tgz
+ps7	good-tar	a\.txt	tar -czf t.tgz a.txt; tar -tzf t.tgz
+ps51	good-zip	exists=True	Compress-Archive a.txt z.zip -Force; Expand-Archive z.zip out -Force; "exists=$(Test-Path out/a.txt)"
+ps7	good-zip	exists=True	Compress-Archive a.txt z.zip -Force; Expand-Archive z.zip out -Force; "exists=$(Test-Path out/a.txt)"
+ps51	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('alpha','ALPHA')); Get-Content a.txt
+ps7	good-edit	ALPHA	$p=(Resolve-Path a.txt).Path; [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('alpha','ALPHA')); Get-Content a.txt
+ps51	good-timing	ok	Start-Sleep -Seconds 1; 'ok'
+ps7	good-timing	ok	Start-Sleep -Seconds 1; 'ok'
+ps51	good-port	done	Get-NetTCPConnection -LocalPort 3999 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess; 'done'
+ps7	good-port	done	Get-NetTCPConnection -LocalPort 3999 -State Listen -ErrorAction SilentlyContinue | Select-Object OwningProcess; 'done'
+ps51	good-npm-cmd	\d+\.\d+	npm.cmd --version
+ps7	good-npm-cmd	\d+\.\d+	npm.cmd --version
+ps51	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+ps7	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+gitbash	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+zsh	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+dash	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+ps51	cargo-run-args	args=one,two	cargo run -q --bin demo -- one two
+ps7	cargo-run-args	args=one,two	cargo run -q --bin demo -- one two
+gitbash	cargo-run-args	args=one,two	cargo run -q --bin demo -- one two
+zsh	cargo-run-args	args=one,two	cargo run -q --bin demo -- one two
+dash	cargo-run-args	args=one,two	cargo run -q --bin demo -- one two
+gitbash	cargo-clean	target gone	cargo build -q; cargo clean -q; [ -d target ] || echo target gone
+zsh	cargo-clean	target gone	cargo build -q; cargo clean -q; [ -d target ] || echo target gone
+dash	cargo-clean	target gone	cargo build -q; cargo clean -q; [ -d target ] || echo target gone
+ps51	cargo-clean	exists=False	cargo build -q; cargo clean -q; "exists=$(Test-Path target)"
+ps7	cargo-clean	exists=False	cargo build -q; cargo clean -q; "exists=$(Test-Path target)"
+ps51	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
+ps7	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
+gitbash	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+zsh	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+dash	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+gitbash	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?
+zsh	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?
+dash	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?
+gitbash	pipefail-keeps-it	rc=101	echo broken > src/main.rs; set -o pipefail; cargo check -q 2>&1 | tail -n 1; echo rc=$?
+zsh	pipefail-keeps-it	rc=101	echo broken > src/main.rs; set -o pipefail; cargo check -q 2>&1 | tail -n 1; echo rc=$?
+gitbash	sh-nul	file created	echo hi > nul; [ -f ./nul ] && echo file created; rm -f ./nul
+gitbash	gb-slash-switch	!beta	findstr /i BETA a.txt
+gitbash	gb-slash-switch-2	[Ii]nvalid argument	tasklist /fi 'PID eq 4'
+gitbash	gb-cmd-c	!ran-it	cmd /c 'echo ran-it' < /dev/null
+gitbash	sh-cmdlet	command not found	Get-ChildItem
+gitbash	sh-psenv	command not found	$env:FOO='bar'; true
+gitbash	good-double-slash	beta	findstr //i BETA a.txt
+gitbash	good-double-slash-2	System	tasklist //fi 'PID eq 4'
+gitbash	good-cmd	ran-it	cmd //c 'echo ran-it'
+gitbash	good-noconv	beta	MSYS_NO_PATHCONV=1 findstr /i BETA a.txt
+gitbash	good-devnull	^\s*clean\s*$	echo hi > /dev/null; [ -e ./nul ] || echo clean
+zsh	zsh-option-glob	no matches found	grep -rn TODO --include=*.rs .
+zsh	zsh-find-glob	no matches found	find . -name *.rs
+zsh	zsh-equals	not found	echo =====
+zsh	zsh-equals-skips-rest	!after	echo =====; echo after
+zsh	zsh-test-eq	= not found	[ a == a ] && echo yes
+zsh	zsh-status	read-only variable	status=1; echo after
+zsh	zsh-path	command not found: ls	for path in a b; do :; done; ls
+zsh	zsh-path-read	command not found: ls	echo x | while read -r path; do ls; done
+zsh	no-mapfile	command not found: mapfile	mapfile -t x < a.txt
+zsh	no-case-mod	bad substitution	v=AB; echo ${v,,}
+zsh	zsh-pipestatus	\[\]	false | true; echo "[${PIPESTATUS[0]}]"
+zsh	card-no-split	<a b>	LIST='a b'; for x in $LIST; do echo "<$x>"; done
+zsh	sh-psenv	not found	$env:FOO='bar'
+zsh	good-glob	x\.rs:1	grep -rn TODO --include='*.rs' .
+zsh	good-find	x\.rs	find . -name '*.rs'
+zsh	good-equals	=====.*after	echo '====='; echo after
+zsh	good-test	yes	[ a = a ] && echo yes
+zsh	good-pipestatus	\[1\]	false | true; echo "[$pipestatus[1]]"
+zsh	good-lower	^\s*ab\s*$	v=AB; printf '%s' "$v" | tr '[:upper:]' '[:lower:]'
+zsh	good-readloop	3	n=0; while IFS= read -r line; do n=$((n+1)); done < a.txt; echo $n
+zsh	good-array	<a b>.*<c>	files=('a b' c); for f in "${files[@]}"; do echo "<$f>"; done
+macos	bsd-sed-i	invalid command code|expects|undefined label|bad flag|unterminated|extra characters	sed -i 's/alpha/ALPHA/' a.txt
+macos	bsd-sed-i-e	a\.txt-e	sed -i -e 's/alpha/ALPHA/' a.txt; ls
+macos	bsd-date-d	illegal option|invalid|usage	date -d yesterday
+macos	bsd-stat-c	illegal option|usage	stat -c %s a.txt
+macos	bsd-head-neg	illegal|usage	head -n -1 a.txt
+macos	bsd-find-printf	unknown primary	find . -type f -printf '%s'
+macos	bsd-xargs-d	illegal option|invalid option|usage	ls | xargs -d '\n' echo
+macos	no-nproc	-j\[\]	echo "-j[$(nproc 2>/dev/null)]"
+macos	card-grep-P	invalid option	/usr/bin/grep -P 'a\d' a.txt
+macos	good-sed	ALPHA.*clean	sed -i.bak 's/alpha/ALPHA/' a.txt && rm a.txt.bak; cat a.txt; ls a.txt* | wc -l | grep -q 1 && echo clean
+macos	good-date	\d{4}-\d\d-\d\d	date -v-1d +%F
+macos	good-stat	^\s*17\s*$	stat -f %z a.txt
+macos	good-lastline	beta\s*$	sed '$d' a.txt
+macos	good-cpus	^\s*\d+\s*$	getconf _NPROCESSORS_ONLN
+macos	good-reverse	gamma.*alpha	tail -r a.txt
+macos	good-find-stat	17 .*a\.txt	find . -name a.txt -exec stat -f '%z %N' {} +
+macos	good-xargs	x: a\.txt	printf 'a.txt\n' | tr '\n' '\0' | xargs -0 echo x:
+bash32	no-mapfile	command not found	mapfile -t x < a.txt
+bash32	no-case-mod	bad substitution	v=AB; echo ${v,,}
+busybox	card-grep-P	unrecognized option|invalid option	grep -P TODO sub/x.rs
+busybox	card-include	unrecognized option	grep -rn --include='*.rs' TODO .
+busybox	card-printf	unrecognized	find . -printf '%s'
+busybox	card-date	invalid date	date -d yesterday
+busybox	good-find-grep	TODO	find . -name '*.rs' -exec grep -n TODO {} +
+busybox	good-sed	ALPHA	sed -i.bak 's/alpha/ALPHA/' a.txt && rm a.txt.bak; cat a.txt
+busybox	good-date	1970-01-01	date -u -d @0 +%Y-%m-%d
+dash	card-dbl-bracket	not found	[[ a = a ]] && echo yes
+dash	card-source	not found	source ./a.txt
+dash	card-ampersand	hi	echo hi &> out.txt; wait
+dash	good-redirect	^\s*quiet\s*$	echo hi >out.txt 2>&1; echo quiet
+ps51	probe	PS=Desktop	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+ps7	probe	PS=Core	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+gitbash	probe	PS= .*SH=5.*MSYS=[A-Z0-9]+	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+zsh	probe	PS= CMD=%OS% SH=5\S* MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+dash	probe	PS= CMD=%OS% SH= MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+busybox	probe	PS= CMD=%OS% SH= MSYS= WSL=	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+cmd	probe	CMD=Windows_NT	echo PS=$PSEdition CMD=%OS% SH=$BASH_VERSION$ZSH_VERSION MSYS=$MSYSTEM WSL=$WSL_DISTRO_NAME
+ps51	t-or	^\s*second\s*$	cmd /c exit 1; if ($LASTEXITCODE -ne 0) { 'second' }
+ps7	t-or	^\s*second\s*$	cmd /c exit 1; if ($LASTEXITCODE -ne 0) { 'second' }
+ps51	t-ternary	Unexpected token|Missing	$true ? 'a' : 'b'
+ps7	t-ternary	^\s*a\s*$	$true ? 'a' : 'b'
+ps51	t-err-only	^\s*out\s*$	cmd /c "echo out& echo err 1>&2" 2>$null
+ps7	t-err-only	^\s*out\s*$	cmd /c "echo out& echo err 1>&2" 2>$null
+ps51	t-utf16	first=255,254	'x' > r.txt; 'first=' + ([IO.File]::ReadAllBytes("$pwd\r.txt")[0..1] -join ',')
+ps7	t-utf8	first=120	'x' > r.txt; 'first=' + ([IO.File]::ReadAllBytes("$pwd\r.txt")[0..1] -join ',')
+ps51	t-ls-force	a\.txt	Get-ChildItem . -Force
+ps7	t-ls-force	a\.txt	Get-ChildItem . -Force
+ps51	t-find-names	\\sub\\x\.rs	Get-ChildItem -Recurse -File -Filter *.rs | ForEach-Object FullName
+ps7	t-find-names	\\sub\\x\.rs	Get-ChildItem -Recurse -File -Filter *.rs | ForEach-Object FullName
+ps51	t-find-dirs	sub	Get-ChildItem -Recurse -Directory | ForEach-Object Name
+ps7	t-find-dirs	sub	Get-ChildItem -Recurse -Directory | ForEach-Object Name
+ps51	t-grep-r	TODO one	Get-ChildItem -Recurse -File | Select-String TODO
+ps7	t-grep-r	TODO one	Get-ChildItem -Recurse -File | Select-String TODO
+ps51	t-tail-pipe	gamma rc=7	cmd /c "type a.txt& exit 7" | Select-Object -Last 1; "rc=$LASTEXITCODE"
+ps7	t-tail-pipe	gamma rc=7	cmd /c "type a.txt& exit 7" | Select-Object -Last 1; "rc=$LASTEXITCODE"
+ps51	t-uniq	2\s+x	'x','y','x' | Group-Object -NoElement | Format-Table -AutoSize
+ps7	t-uniq	2\s+x	'x','y','x' | Group-Object -NoElement | Format-Table -AutoSize
+ps51	t-diff	-alpha	git --no-pager diff --no-index a.txt j.json
+ps7	t-diff	-alpha	git --no-pager diff --no-index a.txt j.json
+ps51	t-rm-f	^\s*done\s*$	Remove-Item none.txt -Force -ErrorAction SilentlyContinue; 'done'
+ps7	t-rm-f	^\s*done\s*$	Remove-Item none.txt -Force -ErrorAction SilentlyContinue; 'done'
+ps51	t-cp	True	Copy-Item sub sub2 -Recurse -Force; Test-Path sub2/x.rs
+ps7	t-cp	True	Copy-Item sub sub2 -Recurse -Force; Test-Path sub2/x.rs
+ps51	t-mv	True	Move-Item a.txt b.txt -Force; Test-Path b.txt
+ps7	t-mv	True	Move-Item a.txt b.txt -Force; Test-Path b.txt
+ps51	t-touch-force-empties	size=0	New-Item a.txt -ItemType File -Force | Out-Null; "size=$((Get-Item a.txt).Length)"
+ps7	t-touch-force-empties	size=0	New-Item a.txt -ItemType File -Force | Out-Null; "size=$((Get-Item a.txt).Length)"
+ps51	t-test-f	^\s*True\s*$	Test-Path a.txt -PathType Leaf
+ps7	t-test-f	^\s*True\s*$	Test-Path a.txt -PathType Leaf
+ps51	t-split-path	x\.rs sub	Split-Path sub/x.rs -Leaf; Split-Path sub/x.rs -Parent
+ps7	t-split-path	x\.rs sub	Split-Path sub/x.rs -Leaf; Split-Path sub/x.rs -Parent
+ps51	t-foreach	a\.txt	foreach ($f in Get-ChildItem *.txt) { $f.FullName }
+ps7	t-foreach	a\.txt	foreach ($f in Get-ChildItem *.txt) { $f.FullName }
+ps51	t-xargs	<a\.txt>	'a.txt' | ForEach-Object { "<$_>" }
+ps7	t-xargs	<a\.txt>	'a.txt' | ForEach-Object { "<$_>" }
+ps51	t-ps	True	[bool](Get-Process *powershell*, *pwsh*)
+ps7	t-ps	True	[bool](Get-Process *powershell*, *pwsh*)
+ps51	t-nproc	^\s*\d+\s*$	$env:NUMBER_OF_PROCESSORS
+ps7	t-nproc	^\s*\d+\s*$	$env:NUMBER_OF_PROCESSORS
+ps51	t-scope-colon	[Vv]ariable reference is not valid	$name='x'; "$name: text"
+ps7	t-scope-colon	[Vv]ariable reference is not valid	$name='x'; "$name: text"
+ps51	t-scope-brace	x: text	$name='x'; "${name}: text"
+ps7	t-scope-brace	x: text	$name='x'; "${name}: text"
+ps51	t-remove-nonempty	True	Remove-Item sub -ErrorAction SilentlyContinue; Test-Path sub
+ps7	t-remove-nonempty	True	Remove-Item sub -ErrorAction SilentlyContinue; Test-Path sub
+ps51	t-where-prints-nothing	^\s*\[\]\s*$	"[$(where git)]"
+ps7	t-where-prints-nothing	^\s*\[\]\s*$	"[$(where git)]"
+ps51	t-where-exe	git\.exe	where.exe git
+ps7	t-where-exe	git\.exe	where.exe git
+ps51	t-run-exe	args=x	cargo build -q; .\target\debug\demo.exe x
+ps7	t-run-exe	args=x	cargo build -q; .\target\debug\demo.exe x
+ps51	t-cargo-path-slash	args=x	cargo build -q; ./target/debug/demo x
+ps7	t-cargo-path-slash	args=x	cargo build -q; ./target/debug/demo x
+cmd	env	log=debug	set "RUST_LOG=debug" && cargo run -q
+cmd	cargo-env	log=debug	cargo --config "env.RUST_LOG='debug'" run -q
+cmd	chain	^\s*one\s+two\s*$	(cmd /c exit 0) && echo one& (cmd /c exit 1) || echo two
+cmd	discard	^\s*done\s*$	echo hi >nul 2>&1& echo done
+cmd	ls	a\.txt	dir /a
+cmd	cat	alpha	type a.txt
+cmd	grep	2:beta	findstr /n /c:"beta" a.txt
+cmd	grep-r	x\.rs:1:.*TODO	findstr /s /n /c:"TODO" *.*
+cmd	find	\\sub\\x\.rs	dir /s /b *.rs
+cmd	mkdir	yes	if not exist a\b mkdir a\b& if exist a\b echo yes
+cmd	rm-rf	gone	if exist sub rmdir /s /q sub& if not exist sub echo gone
+cmd	rm-f	gone	del /f /q a.txt& if not exist a.txt echo gone
+cmd	cp-mv	yes	copy /y a.txt b.txt >nul& move /y b.txt c.txt >nul& if exist c.txt echo yes
+cmd	which	git	where git
+cmd	sleep	waited	ping -n 2 127.0.0.1 >nul& echo waited
+cmd	hash	[0-9a-f]{64}	certutil -hashfile a.txt SHA256
+cmd	run-backslash	args=x	cargo build -q&& .\target\debug\demo.exe x
+cmd	run-slash	'\.' is not recognized	cargo build -q&& ./target/debug/demo x
+gitbash	t-cygpath	C:/Windows	cygpath -m /c/Windows
+gitbash	t-run-ps	Desktop	powershell -NoProfile -Command '$PSVersionTable.PSEdition'
+gitbash	t-arg-rewritten	args=C:/Program Files/Git/api	cargo run -q -- /api
+gitbash	t-arg-kept	args=/api\b	MSYS_NO_PATHCONV=1 cargo run -q -- /api
+gitbash	t-noconv-zero	args=/api\b	MSYS_NO_PATHCONV=0 cargo run -q -- /api
+gitbash	t-symlink-copies	copy	ln -s a.txt l.txt; [ -L l.txt ] || echo copy
+macos	t-sed-plus	^\s*a1\s*$	printf 'a1\n' | sed 's/[0-9]\+//'
+macos	t-sed-E	^\s*a\s*$	printf 'a1\n' | sed -E 's/[0-9]+//'
+macos	t-date-r	1970-01-01	date -u -r 0 +%F
+macos	t-stat-m	^\s*\d{9,}\s*$	stat -f %m a.txt
+macos	t-tac	not found	tac a.txt
+macos	t-base64	YWxwaGEKYmV0YQpnYW1tYQo=	base64 < a.txt | tr -d '\n'
+macos	t-cp-slash	contents	mkdir dst; cp -R sub/ dst; [ -f dst/x.rs ] && echo contents
+macos	t-cp	folder	mkdir dst; cp -R sub dst; [ -f dst/sub/x.rs ] && echo folder
+macos	t-opts-last	No such file	ls a.txt -l
+macos	t-readlink	/a\.txt	readlink -f a.txt
+zsh	t-array-zero	\[\]	arr=(x y); echo "[${arr[0]}]"
+zsh	t-ref-modifier	!main:src/x	REF=main; echo $REF:src/x
+zsh	t-ref-quoted	main:src/x	REF=main; echo "${REF}:src/x"
+busybox	t-find-stat	\d+ .*x\.rs	find . -type f -name '*.rs' -exec stat -c '%s %n' {} +
+busybox	t-yesterday	\d{4}-\d\d-\d\d	date -d @$(( $(date +%s) - 86400 )) +%Y-%m-%d
+dash	t-printf	a b	printf 'a\nb\n'
+dash	t-herestring	unexpected|rror	cat <<< hi
+ps51	card-line-endings	crlf=True	$p="$pwd\a.txt"; (Get-Content a.txt) | Set-Content a.txt; "crlf=$([IO.File]::ReadAllText($p).Contains([string][char]13))"
+ps7	card-line-endings	crlf=True	$p="$pwd\a.txt"; (Get-Content a.txt) | Set-Content a.txt; "crlf=$([IO.File]::ReadAllText($p).Contains([string][char]13))"
+ps51	good-edit-exact	same=True	$p="$pwd\u.txt"; $t="x "+[char]0x4e2d+[char]10; [IO.File]::WriteAllText($p,$t); [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('x','y')); "same=$([IO.File]::ReadAllText($p) -ceq $t.Replace('x','y'))"
+ps7	good-edit-exact	same=True	$p="$pwd\u.txt"; $t="x "+[char]0x4e2d+[char]10; [IO.File]::WriteAllText($p,$t); [IO.File]::WriteAllText($p,[IO.File]::ReadAllText($p).Replace('x','y')); "same=$([IO.File]::ReadAllText($p) -ceq $t.Replace('x','y'))"
+ps51	good-write-exact	Fix "x" bug clean=True	[IO.File]::WriteAllText("$PWD\msg.txt", 'Fix "x" bug'); git commit -q --allow-empty -F msg.txt; Remove-Item msg.txt; git log -1 --format=%s; "clean=$(-not (Test-Path msg.txt))"
+ps7	good-write-exact	Fix "x" bug clean=True	[IO.File]::WriteAllText("$PWD\msg.txt", 'Fix "x" bug'); git commit -q --allow-empty -F msg.txt; Remove-Item msg.txt; git log -1 --format=%s; "clean=$(-not (Test-Path msg.txt))"
+gitbash	good-remove-nul	removed	echo hi > nul; rm ./nul; [ -e ./nul ] || echo removed
+gitbash	card-nul-breaks-add	nul	echo hi > nul; git add -A; rm -f ./nul

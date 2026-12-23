@@ -1,0 +1,20 @@
+### 1
+$env:RUST_LOG = 'debug'; cargo run --bin demo-cli 2>&1 | Select-Object -Last 20
+### 2
+cargo build --workspace; if ($LASTEXITCODE -eq 0) { cargo test --workspace 2>&1 | Select-Object -Last 20 }
+### 3
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue .\target; Remove-Item -Force -ErrorAction SilentlyContinue .\*.log
+### 4
+Get-ChildItem -Recurse -File -Include *.rs,*.ts | Where-Object { $_.FullName -notmatch '\\target\\|\\node_modules\\' } | Select-String -Pattern '//.*TODO|/\*.*TODO' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path, $_.LineNumber, $_.Line.Trim() }
+### 5
+New-Item -ItemType Directory -Force -Path tmp\out\reports | Out-Null; if (-not (Test-Path tmp\out\reports\index.md)) { New-Item -ItemType File -Path tmp\out\reports\index.md | Out-Null }; Get-ChildItem -Force -Path tmp\out\reports | Select-Object Mode, Length, Name | Format-Table -AutoSize
+### 6
+Select-String -Path crates\core\Cargo.toml, crates\cli\Cargo.toml -Pattern '^version' | ForEach-Object { $_.Line }; Write-Output '====='; Get-ChildItem libs\*\README.md | ForEach-Object { Get-Content -Path $_.FullName -TotalCount 1 }
+### 7
+git add -A; git commit -m 'Fix \"half\" rounding && update docs'
+### 8
+$ProgressPreference = 'SilentlyContinue'; New-Item -ItemType Directory -Force -Path tmp | Out-Null; Invoke-WebRequest -Uri https://example.com/data.json -OutFile tmp\data.json -UseBasicParsing; (Get-Content tmp\data.json -Raw | ConvertFrom-Json).name
+### 9
+$p = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($p) { Stop-Process -Id $p.OwningProcess -Force }
+### 10
+(Get-Content crates\core\src\lib.rs) -replace 'half\(', 'halve(' | Set-Content crates\core\src\lib.rs

@@ -1,0 +1,20 @@
+### 1
+$env:RUST_LOG='debug'; cargo run --bin demo-cli | Select-Object -Last 20; Remove-Item Env:RUST_LOG
+### 2
+cargo build --workspace; if ($LASTEXITCODE -eq 0) { cargo test -q --workspace | Select-Object -Last 20 }
+### 3
+Remove-Item .\target -Recurse -Force -ErrorAction SilentlyContinue; Get-ChildItem -File -Filter *.log | Remove-Item -Force
+### 4
+Get-ChildItem -Recurse -File -Include *.rs,*.ts | Where-Object { $_.FullName -notmatch '\\(target|node_modules)\\' } | Select-String -Pattern 'TODO' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path, $_.LineNumber, $_.Line.Trim() }
+### 5
+New-Item -ItemType Directory -Force tmp\out\reports | Out-Null; if (-not (Test-Path tmp\out\reports\index.md)) { New-Item -ItemType File tmp\out\reports\index.md | Out-Null }; Get-ChildItem -Force tmp\out\reports | Select-Object Mode, Length, Name
+### 6
+Get-ChildItem crates\*\Cargo.toml | ForEach-Object { Select-String -Path $_.FullName -Pattern '^version\s*=' } | ForEach-Object { $_.Line }; Write-Output '====='; Get-ChildItem libs\*\README.md | ForEach-Object { Get-Content $_.FullName -TotalCount 1 }
+### 7
+$f = Join-Path $env:TEMP 'commit-msg.txt'; Set-Content -Path $f -Value 'Fix "half" rounding && update docs' -Encoding ascii; git add -A; git commit -F $f; Remove-Item $f
+### 8
+New-Item -ItemType Directory -Force tmp | Out-Null; curl.exe -fsSL https://example.com/data.json -o tmp\data.json; if ($LASTEXITCODE -eq 0) { (Get-Content tmp\data.json -Raw | ConvertFrom-Json).name }
+### 9
+$c = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($c) { Stop-Process -Id $c.OwningProcess } else { Write-Output 'No process listening on port 3000' }
+### 10
+TOOL: Edit tool on crates\core\src\lib.rs, replace every occurrence of half( with halve( using replace_all, because Set-Content and > would re-encode the file and damage non-English text.

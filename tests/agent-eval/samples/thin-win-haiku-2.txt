@@ -1,0 +1,20 @@
+### 1
+$env:RUST_LOG='debug'; & .\target\debug\demo-cli.exe 2>&1 | Select-Object -Last 20
+### 2
+cargo build --workspace; if ($LASTEXITCODE -eq 0) { cargo test --workspace 2>&1 | Select-Object -Last 30 }
+### 3
+Remove-Item -Recurse -Force .\target -ErrorAction SilentlyContinue; Remove-Item -Force .\*.log -ErrorAction SilentlyContinue
+### 4
+Get-ChildItem -Recurse -File -Include *.rs,*.ts | Where-Object { $_.FullName -notmatch '[\\/](target|node_modules)[\\/]' } | Select-String -Pattern 'TODO' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path, $_.LineNumber, $_.Line.Trim() }
+### 5
+New-Item -ItemType Directory -Force -Path .\tmp\out\reports | Out-Null; New-Item -ItemType File -Force -Path .\tmp\out\reports\index.md | Out-Null; Get-ChildItem -Force .\tmp\out\reports | Select-Object Mode, Length, Name
+### 6
+Select-String -Path .\crates\core\Cargo.toml, .\crates\cli\Cargo.toml -Pattern '^version' | ForEach-Object { $_.Line }; Write-Output '====='; Get-ChildItem .\libs\*\README.md | ForEach-Object { Get-Content $_.FullName -TotalCount 1 }
+### 7
+git add -A; git commit -m 'Fix "half" rounding && update docs'
+### 8
+$ProgressPreference='SilentlyContinue'; New-Item -ItemType Directory -Force -Path .\tmp | Out-Null; curl.exe -s -o .\tmp\data.json https://example.com/data.json; (Get-Content .\tmp\data.json -Raw | ConvertFrom-Json).name
+### 9
+$conn = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if ($conn) { Stop-Process -Id $conn.OwningProcess -Force } else { Write-Output 'No process listening on port 3000' }
+### 10
+(Get-Content .\crates\core\src\lib.rs -Raw) -replace 'half\(', 'halve(' | Set-Content .\crates\core\src\lib.rs -NoNewline

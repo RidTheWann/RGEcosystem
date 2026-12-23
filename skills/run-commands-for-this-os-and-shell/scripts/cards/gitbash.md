@@ -1,0 +1,4 @@
+- Bash syntax works. Discard output with `/dev/null`; writing to `nul` creates a file that breaks `git add`.
+- Windows programs need doubled slashes: `taskkill //PID 123 //F`, `cmd //c "dir"`.
+- Give Windows programs paths like `C:/Users/me/file`.
+- `sudo`, `apt` and `/proc` are not available. `python3` may be a Microsoft Store shortcut; use `py` or `python`.

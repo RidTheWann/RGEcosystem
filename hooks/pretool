@@ -1,0 +1,16 @@
+#!/bin/sh
+# Layer 3: refuses a shell command that is certain to fail or misbehave in the shell it would run in.
+# Usage: pretool claude|codex  (hook JSON on stdin). Always exits 0; a refusal is the JSON it prints.
+here=${0%/*}; [ "$here" = "$0" ] && here=.
+{ . "$here/../skills/run-commands-for-this-os-and-shell/scripts/detect.sh"; } 2>/dev/null || exit 0
+
+rge_set_classes "${1:-claude}"
+missing=
+for t in nproc timeout; do rge_missing $t && missing="$missing $t"; done
+pathconv=1
+[ -n "${MSYS_NO_PATHCONV+x}" ] || [ "${MSYS2_ARG_CONV_EXCL-}" = '*' ] && pathconv=0
+
+awk -v mode=guard -v bash_classes="$RGE_BASH" -v ps_classes="$RGE_PS" \
+    -v missing="$missing" -v pathconv=$pathconv \
+    -f "$here/hook.awk" phase=rules "$here/rules/guard.tsv" phase=json - 2>/dev/null
+exit 0
