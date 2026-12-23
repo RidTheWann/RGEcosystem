@@ -5,6 +5,7 @@ $root = Split-Path $PSScriptRoot
 $exe = if ($Kind -eq 'ps51') { 'powershell.exe' } else { 'pwsh' }
 $cases = Get-Content (Join-Path $root 'tests/reality.tsv') | Where-Object { $_ -and $_ -notlike '#*' } | ForEach-Object { , $_.Split("`t") } | Where-Object { $_[0] -eq $Kind }
 
+$env:GIT_AUTHOR_NAME = $env:GIT_COMMITTER_NAME = 'test'; $env:GIT_AUTHOR_EMAIL = $env:GIT_COMMITTER_EMAIL = 'test@example.com'
 $results = $cases | ForEach-Object -ThrottleLimit 6 -Parallel {
     $c = $_; $dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()); $null = New-Item -ItemType Directory "$dir/sub", "$dir/src"
     [IO.File]::WriteAllText("$dir/a.txt", "alpha`nbeta`ngamma`n"); [IO.File]::WriteAllText("$dir/sub/x.rs", "// TODO one`n"); [IO.File]::WriteAllText("$dir/j.json", '{"name":"demo"}')

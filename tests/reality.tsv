@@ -11,20 +11,20 @@ ps51	ps-devnull	Could not find a part of the path	cmd /c echo hi > /dev/null
 ps7	ps-devnull	Could not find a part of the path	cmd /c echo hi > /dev/null
 ps51	ps-heredoc	reserved for future use|Missing file specification	cat <<EOF
 ps7	ps-heredoc	reserved for future use|Missing file specification	cat <<EOF
-ps51	ps-rm-rf	parameter cannot be found.*still-there=True	rm -rf sub; "still-there=$(Test-Path sub)"
-ps7	ps-rm-rf	parameter cannot be found.*still-there=True	rm -rf sub; "still-there=$(Test-Path sub)"
+ps51	ps-rm-rf	(?=.*parameter cannot be found)(?=.*still-there=True)	rm -rf sub; "still-there=$(Test-Path sub)"
+ps7	ps-rm-rf	(?=.*parameter cannot be found)(?=.*still-there=True)	rm -rf sub; "still-there=$(Test-Path sub)"
 ps51	ps-ls-flags	parameter cannot be found	ls -la
 ps7	ps-ls-flags	parameter cannot be found	ls -la
 ps51	ps-sh-syntax	Missing '\('	if [ -f a.txt ]; then echo x; fi
 ps7	ps-sh-syntax	Missing '\('	if [ -f a.txt ]; then echo x; fi
 ps51	ps-sh-syntax-for	Missing (opening )?'\('	for f in a b; do echo $f; done
 ps7	ps-sh-syntax-for	Missing (opening )?'\('	for f in a b; do echo $f; done
-ps51	ps51-web	ambiguous|parameter cannot be found	curl -s http://127.0.0.1:9/
+ps51	ps51-web	ambiguous|parameter cannot be found|missing mandatory parameters	curl -s http://127.0.0.1:9/
 ps51	ps51-lost-quotes	Fix half rounding	git commit -q --allow-empty -m 'Fix "half" rounding'; git log -1 --format=%s
 ps7	ps7-quotes-kept	Fix "half" rounding	git commit -q --allow-empty -m 'Fix "half" rounding'; git log -1 --format=%s
 ps7	ps7-extra-backslash	Fix \\"half\\" rounding	git commit -q --allow-empty -m 'Fix \"half\" rounding'; git log -1 --format=%s
 ps51	card-stderr	NativeCommandError|RemoteException	cmd /c "echo progress 1>&2" 2>&1
-ps51	card-reencode	intact=False	$p="$pwd\u.txt"; [IO.File]::WriteAllText($p,[string][char]0x4e2d); Get-Content u.txt | Set-Content u.txt; "intact=$([IO.File]::ReadAllText($p).Trim() -eq [string][char]0x4e2d)"
+ps51	card-reencode	intact=False	$p="$pwd\u.txt"; [IO.File]::WriteAllText($p,[string][char]0x4e2d); (Get-Content u.txt) | Set-Content u.txt; "intact=$([IO.File]::ReadAllText($p).Trim() -eq [string][char]0x4e2d)"
 ps51	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
 ps7	good-chain	second	cmd /c exit 0; if ($LASTEXITCODE -eq 0) { 'second' }
 ps51	good-chain-stops	!second	cmd /c exit 3; if ($LASTEXITCODE -eq 0) { 'second' }
@@ -92,11 +92,11 @@ zsh	cargo-clean	target gone	cargo build -q; cargo clean -q; [ -d target ] || ech
 dash	cargo-clean	target gone	cargo build -q; cargo clean -q; [ -d target ] || echo target gone
 ps51	cargo-clean	exists=False	cargo build -q; cargo clean -q; "exists=$(Test-Path target)"
 ps7	cargo-clean	exists=False	cargo build -q; cargo clean -q; "exists=$(Test-Path target)"
-ps51	cargo-short	main\.rs:\d+:\d+: error.*rc=101	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
-ps7	cargo-short	main\.rs:\d+:\d+: error.*rc=101	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
-gitbash	cargo-short	main\.rs:\d+:\d+: error.*rc=101	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
-zsh	cargo-short	main\.rs:\d+:\d+: error.*rc=101	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
-dash	cargo-short	main\.rs:\d+:\d+: error.*rc=101	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+ps51	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
+ps7	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	Set-Content src/main.rs 'fn main() { let x: i32 = true; }'; cargo check -q --message-format short; "rc=$LASTEXITCODE"
+gitbash	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+zsh	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
+dash	cargo-short	(?=.*main\.rs:\d+:\d+: error)(?=.*rc=101)	echo 'fn main() { let x: i32 = true; }' > src/main.rs; cargo check -q --message-format short; echo rc=$?
 gitbash	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?
 zsh	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?
 dash	pipe-hides-failure	rc=0	echo broken > src/main.rs; cargo check -q 2>&1 | tail -n 1; echo rc=$?

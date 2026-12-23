@@ -42,7 +42,7 @@ os_line() {
 shells() {
     if [ "$os" = windows ]; then
         if [ "$agent" != codex ]; then
-            echo "Bash tool: runs Git Bash ($(rge_shell_label "${BASH:-bash}")) on Windows."; card gitbash; card pipe
+            echo "Bash tool: runs Git Bash ($(rge_shell_label bash)) on Windows."; card gitbash; card pipe
         fi
         if [ "$agent" != claude ] || [ "${CLAUDE_CODE_USE_POWERSHELL_TOOL-1}" != 0 ]; then
             t="PowerShell tool: runs"; [ "$agent" = codex ] && t="Shell tool: runs"
